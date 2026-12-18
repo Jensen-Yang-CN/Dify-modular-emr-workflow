@@ -5,7 +5,7 @@
   "version": "0.6",
   "document_title": "入院记录",
   "record_title": "婚育史",
-  "prompt_hint": "不得根据患者年龄或性别自行推断婚姻、妊娠、分娩或配偶健康状况；仅提取明确提及的婚育史变量，未提及则省略。",
+  "prompt_hint": "1. 不得根据患者年龄或性别自行推断婚姻、妊娠、分娩、配偶或性伙伴健康/毒品接触状况；仅提取明确提及的婚育史变量，未提及则省略。\n2. 仅当资料实际提及配偶或性伙伴的身体状况/毒品接触史（如戒毒入院场景）时再输出对应字段，未提及时直接省略。",
   "fields": [
     {
       "key": "patient_sex",
@@ -123,10 +123,10 @@
           "key": "stillbirth_count",
           "name": "死产次数",
           "field_type": "quantity",
-          "default_unit": "次",
+          "default_unit": "胎",
           "value_kind": "number",
           "allow_custom_unit": true,
-          "description": "提取死产次数，默认单位“次”。未提及则省略。",
+          "description": "提取死产次数或胎数，默认单位“胎”（若说次则unit改为“次”）。未提及则省略。",
           "source_mode": "fact",
           "time_scope": "all",
           "highlight": true
@@ -134,14 +134,86 @@
       ]
     },
     {
+      "key": "existing_children_count",
+      "name": "现有小孩数",
+      "field_type": "quantity",
+      "default_unit": "个",
+      "value_kind": "number",
+      "allow_custom_unit": true,
+      "description": "提取现有小孩数量（如“现有2个小孩”），默认单位“个”。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
       "key": "spouse_health_status",
-      "name": "配偶健康状况",
+      "name": "配偶身体状况",
       "field_type": "single_select",
-      "options": ["良", "差"],
-      "description": "提取明确提及的配偶健康状况（“良好/健康”对应“良”，“较差/患病”对应“差”）。未提及则省略。",
+      "options": ["健康", "欠佳", "良", "差"],
+      "description": "提取明确提及的配偶身体/健康状况（优先按原词输出“健康/欠佳”或“良/差”；一般表达“良好”归“健康”，“较差/患病”归“欠佳”）。未提及则省略。",
       "source_mode": "fact",
       "time_scope": "all",
       "highlight": false
+    },
+    {
+      "key": "spouse_drug_exposure_history",
+      "name": "配偶毒品接触史",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "仅在资料明确提及配偶有无毒品接触史时输出“无”或“有”；未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "detail",
+            "name": "配偶毒品接触详情",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "仅在资料补充了配偶接触毒品名称、时间或方式时提取；无补充细节则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "sexual_partner_health_status",
+      "name": "性伙伴身体状况",
+      "field_type": "single_select",
+      "options": ["健康", "欠佳"],
+      "description": "仅在资料明确提及性伙伴身体状况时输出“健康”或“欠佳”；未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "sexual_partner_drug_exposure_history",
+      "name": "性伙伴毒品接触史",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "仅在资料明确提及性伙伴有无毒品接触史时输出“无”或“有”；未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "detail",
+            "name": "性伙伴毒品接触详情",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "仅在资料补充了性伙伴接触毒品名称、时间或方式时提取；无补充细节则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
     }
   ]
 }

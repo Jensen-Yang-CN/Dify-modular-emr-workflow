@@ -1,0 +1,449 @@
+{
+  "template_id": "personal_history_neonatal",
+  "template_name": "个人史_新生儿模板",
+  "module_key": "personal_history",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "个人史（新生儿科）",
+  "prompt_hint": "1. 专用于新生儿科入院记录的个人史提取（围生期出生史、Apgar评分、羊水胎盘脐带、母孕期及开奶喂养史）。\n2. 未明确提及的字段直接省略；答“不清楚/不详”时因各选项无“不详”，直接省略，严禁推测正常或填“无”。\n3. 胎龄、体重、Apgar评分、胎膜早破时长及开奶时间须保留<mark>...</mark>并明确unit。",
+  "fields": [
+    {
+      "key": "birth_history",
+      "name": "出生史",
+      "field_type": "group",
+      "description": "提取新生儿围生期及出生史信息，未提及的子项省略。",
+      "children": [
+        {
+          "key": "gravida_order",
+          "name": "第几胎",
+          "field_type": "quantity",
+          "default_unit": "胎",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取为第几胎（如“第1胎”输出value=\"<mark>1</mark>\", unit=\"胎\"）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "para_order",
+          "name": "第几产",
+          "field_type": "quantity",
+          "default_unit": "产",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取为第几产（如“第1产”输出value=\"<mark>1</mark>\", unit=\"产\"）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "gestational_age",
+          "name": "胎龄",
+          "field_type": "group",
+          "description": "提取胎龄周数与天数，未提及的子项省略。",
+          "children": [
+            {
+              "key": "weeks",
+              "name": "胎龄周数",
+              "field_type": "quantity",
+              "default_unit": "周",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取胎龄周数（如“38周+4天”输出value=\"<mark>38</mark>\", unit=\"周\"）。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "days",
+              "name": "胎龄天数",
+              "field_type": "quantity",
+              "default_unit": "天",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取胎龄余天数（如“38周+4天”输出value=\"<mark>4</mark>\", unit=\"天\"）。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "key": "birth_weight",
+          "name": "出生时体重",
+          "field_type": "quantity",
+          "default_unit": "kg",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取出生体重，默认单位“kg”（若仅提及克且可无歧义换算或按实际unit如“g”输出）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "is_twin",
+          "name": "双胎",
+          "field_type": "single_select",
+          "options": ["是", "否"],
+          "description": "判断是否为双胎（“是”或“否”）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "fetal_distress",
+          "name": "胎儿宫内窘迫",
+          "field_type": "single_select",
+          "options": ["无", "有"],
+          "description": "判断有无胎儿宫内窘迫。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "condition_at_birth",
+          "name": "出生时情况",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取出生时总体表现（如哭声、反应、青紫、窒息等）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "apgar_score",
+          "name": "Apgar评分",
+          "field_type": "group",
+          "description": "提取1分钟与5分钟Apgar评分，未提及的子项省略。",
+          "children": [
+            {
+              "key": "one_minute",
+              "name": "一分钟Apgar评分",
+              "field_type": "quantity",
+              "default_unit": "分",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取出生后1分钟Apgar评分，默认单位“分”。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "five_minutes",
+              "name": "五分钟Apgar评分",
+              "field_type": "quantity",
+              "default_unit": "分",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取出生后5分钟Apgar评分，默认单位“分”。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "key": "delivery_mode_and_labor",
+          "name": "分娩方式与产程",
+          "field_type": "group",
+          "description": "提取分娩方式及产程信息，未提及的子项省略。",
+          "children": [
+            {
+              "key": "vaginal_delivery_detail",
+              "name": "经阴道分娩说明",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取经阴道分娩相关描述（如顺产、胎吸/产钳助产等）。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "labor_process",
+              "name": "产程",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取产程情况及总产程时长。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "cesarean_section",
+              "name": "剖宫产",
+              "field_type": "single_select",
+              "options": ["是", "否"],
+              "description": "判断是否为剖宫产。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            }
+          ]
+        },
+        {
+          "key": "delivery_location",
+          "name": "分娩地点",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取明确提及的分娩医院或地点。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "delivery_room_resuscitation",
+          "name": "产房复苏",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断有无产房复苏；若选“有”且补充了具体复苏措施则提取detail。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "复苏措施说明",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "仅在资料说明具体复苏操作（如气管插管、吸痰、气囊加压给氧等）时提取；未说明则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "premature_rupture_of_membranes",
+          "name": "胎膜早破",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断有无胎膜早破；若选“有”，需提取破膜时长（默认单位“小时”），缺失输出“未提及”。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "duration",
+                "name": "胎膜早破时长",
+                "field_type": "quantity",
+                "default_unit": "小时",
+                "value_kind": "duration",
+                "allow_custom_unit": true,
+                "description": "提取胎膜早破持续时长，默认单位“小时”（若为天/分钟按实际改写unit）。未提及时间输出“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "amniotic_fluid",
+          "name": "羊水情况",
+          "field_type": "group",
+          "description": "提取羊水量与性质，未提及的子项省略。",
+          "children": [
+            {
+              "key": "volume",
+              "name": "羊水量",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取羊水量描述（如“正常”“偏少”“偏多”或具体毫升数）。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "character",
+              "name": "羊水性质",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取羊水性状（如“清”“Ⅰ°/Ⅱ°/Ⅲ°污染”“血性”等）。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            }
+          ]
+        },
+        {
+          "key": "placenta",
+          "name": "胎盘",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "判断胎盘是否正常；若为“异常”且说明具体异常则提取detail。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "胎盘异常说明",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "仅在资料说明具体胎盘异常（如前置胎盘、胎盘早剥、钙化等）时提取；未说明则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "umbilical_cord",
+          "name": "脐带",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "判断脐带是否正常；若为“异常”且说明具体异常（如绕颈周数、打结、过短等）则提取detail。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "脐带异常说明",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "仅在资料说明具体脐带异常（如脐带绕颈1周、真结、扭转等）时提取；未说明则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "maternal_pregnancy_and_perinatal_conditions",
+      "name": "母孕期、产时患病及治疗情况",
+      "field_type": "group",
+      "description": "提取母亲此次妊娠、保胎、患病及产前用药信息，未提及的子项省略。",
+      "children": [
+        {
+          "key": "conception_method",
+          "name": "此次受孕方式",
+          "field_type": "single_select",
+          "options": ["自然", "人工辅助"],
+          "description": "判断受孕方式。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "tocolysis_during_pregnancy",
+          "name": "孕期保胎",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断有无孕期保胎；若选“有”且补充了保胎用药或时间则提取detail。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "保胎治疗说明",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "仅在资料说明保胎原因、用药或时长时提取；未说明则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "maternal_illness_during_pregnancy",
+          "name": "母亲孕期患病",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断母亲孕期及产时有无患病；若选“有”，需提取具体病名及治疗情况。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "母亲患病及治疗详情",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": true,
+                "description": "提取母亲孕期/产时所患疾病（如妊娠期糖尿病、子痫前期、感染等）及治疗情况；未说明具体疾病输出“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "antenatal_glucocorticoids",
+          "name": "产前糖皮质激素应用",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断产前有无应用糖皮质激素促胎肺成熟；若选“有”且补充了药物/剂量/疗程则提取detail。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "激素应用说明",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "仅在资料说明具体激素名称（如地塞米松）、剂量或疗程时提取；未说明则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "feeding_history",
+      "name": "喂养史",
+      "field_type": "group",
+      "description": "提取新生儿开奶与喂养信息，未提及的子项省略。",
+      "children": [
+        {
+          "key": "feeding_type",
+          "name": "喂养方式",
+          "field_type": "single_select",
+          "options": ["未开奶", "母乳喂养", "人工喂养", "混合喂养"],
+          "description": "提取明确提及的新生儿喂养方式。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "first_feeding_time",
+          "name": "开奶时间",
+          "field_type": "quantity",
+          "default_unit": "小时",
+          "value_kind": "duration",
+          "allow_custom_unit": true,
+          "description": "提取开奶时间（如“生后2小时开奶”输出value=\"<mark>2</mark>\", unit=\"小时\"；若为具体日期时刻按年/月/日 时:分改写unit）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    }
+  ]
+}

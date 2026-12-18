@@ -1,0 +1,346 @@
+{
+  "template_id": "personal_history_pediatric",
+  "template_name": "个人史_儿科与儿外科模板",
+  "module_key": "personal_history",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "个人史（儿科与儿外科）",
+  "prompt_hint": "1. 适用于儿科及儿外科入院记录的个人史（出生史、母孕期、喂养史、生长发育史与生活习惯）。\n2. 严禁自行推算胎次、出生体重或生长发育月龄；未明确提及的字段直接省略，答“不清楚/不知道”时因各选项无“不详”，直接省略。\n3. 体重、月龄等数值须明确unit并在value中保留<mark>...</mark>高亮。",
+  "fields": [
+    {
+      "key": "birth_history",
+      "name": "出生史",
+      "field_type": "group",
+      "description": "提取患儿出生史信息，未提及的子项省略。",
+      "children": [
+        {
+          "key": "gravida_order",
+          "name": "第几胎",
+          "field_type": "quantity",
+          "default_unit": "胎",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取为第几胎（如“第1胎”输出value=\"<mark>1</mark>\", unit=\"胎\"）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "para_order",
+          "name": "第几产",
+          "field_type": "quantity",
+          "default_unit": "产",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取为第几产（如“第1产”输出value=\"<mark>1</mark>\", unit=\"产\"）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "birth_weight",
+          "name": "出生时体重",
+          "field_type": "quantity",
+          "default_unit": "kg",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取出生时体重，默认单位“kg”（若为“克/g”且无歧义可按1000g=1kg换算或保留实际unit）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "gestation_term_status",
+          "name": "出生时情况",
+          "field_type": "single_select",
+          "options": ["足月", "早产", "过期产"],
+          "description": "提取出生时胎龄状态。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "asphyxia",
+          "name": "窒息",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断出生时有无窒息；若为“有”且描述了具体情况则提取detail，未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "窒息情况说明",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "仅在资料描述窒息程度、复苏或时长时提取；无补充细节则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "delivery_mode",
+          "name": "生产情况",
+          "field_type": "select_with_fields",
+          "options": ["自然产", "剖宫产", "其他"],
+          "description": "提取分娩/生产方式；若选“其他”（如产钳助产），需提取other_description。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "其他": [
+              {
+                "key": "other_description",
+                "name": "其他生产情况说明",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": true,
+                "description": "提取具体生产方式说明；未说明具体方式输出“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "maternal_pregnancy_status",
+      "name": "母孕期情况",
+      "field_type": "select_with_fields",
+      "options": ["好", "一般", "其他"],
+      "description": "提取母孕期整体情况；若选“其他”需描述具体异常或经过。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "其他": [
+          {
+            "key": "other_description",
+            "name": "母孕期其他情况说明",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": true,
+            "description": "提取母孕期具体异常或患病用药说明；未说明具体内容输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "feeding_history",
+      "name": "喂养史",
+      "field_type": "group",
+      "description": "提取喂养方式及添加辅食时间，未提及的子项省略。",
+      "children": [
+        {
+          "key": "feeding_type",
+          "name": "喂养方式",
+          "field_type": "single_select",
+          "options": ["母乳喂养", "人工喂养", "混合喂养"],
+          "description": "提取明确提及的喂养方式。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "complementary_food_start_time",
+          "name": "添加辅食时间",
+          "field_type": "quantity",
+          "default_unit": "月",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取开始添加辅食的时间（如“6个月添加辅食”输出value=\"<mark>6</mark>\", unit=\"个月\"）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "breastfeeding_nutrition_and_health",
+      "name": "母乳期营养及健康",
+      "field_type": "select_with_fields",
+      "options": ["好", "一般", "其他"],
+      "description": "提取母乳期营养及健康评价；若选“其他”需提取说明。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "其他": [
+          {
+            "key": "other_description",
+            "name": "母乳期其他说明",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": true,
+            "description": "提取具体营养或健康异常说明；未说明具体内容输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "growth_and_development_history",
+      "name": "生长发育史",
+      "field_type": "group",
+      "description": "提取生长发育各里程碑指标，未提及的子项省略。",
+      "children": [
+        {
+          "key": "head_up_age",
+          "name": "抬头月龄",
+          "field_type": "quantity",
+          "default_unit": "月",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取能抬头的时间，默认单位“月”（如“3个月”可保留“个月”或“月”）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "sit_age",
+          "name": "坐月龄",
+          "field_type": "quantity",
+          "default_unit": "月",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取能独坐的时间，默认单位“月”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "walk_age",
+          "name": "走月龄",
+          "field_type": "quantity",
+          "default_unit": "月",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取能独走的时间，默认单位“月”（若说“1岁2个月”可换算14个月或如实写unit=\"岁/月\"）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "teething_age",
+          "name": "萌牙月龄",
+          "field_type": "quantity",
+          "default_unit": "月",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取开始萌牙的时间，默认单位“月”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "speech_age",
+          "name": "说话时间",
+          "field_type": "quantity",
+          "default_unit": "月",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取开始说话的时间（如“1岁说话”输出value=\"<mark>1</mark>\", unit=\"岁\"；“14个月”输出unit=\"个月\"）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "academic_performance",
+          "name": "学习成绩",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取明确提及的在校学习成绩评价。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "other_growth_development",
+          "name": "生长发育其他情况",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取生长发育史中除上述指标外的补充说明。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "lifestyle_and_habits",
+      "name": "生活方式与生活习惯",
+      "field_type": "group",
+      "description": "兼容提取儿科饮食/睡眠及儿外科生活习惯、睡眠与异常习惯，未提及的子项省略。",
+      "children": [
+        {
+          "key": "diet",
+          "name": "饮食",
+          "field_type": "single_select",
+          "options": ["正常", "偏食", "异食癖"],
+          "description": "提取饮食习惯选项（儿科规范选项）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "living_habits",
+          "name": "生活习惯",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取生活习惯总体描述（适用于儿外科表述，若饮食已归入diet则不重复）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "sleep",
+          "name": "睡眠",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取睡眠情况（如“睡眠安稳”“易惊醒”等）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "other_abnormal_habits",
+          "name": "其他异常习惯",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断有无其他异常习惯；若资料直接陈述某异常习惯（如吸吮手指、咬指甲等），则选“有”并在detail中输出具体表现；若明确否认则输出“无”；未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "异常习惯说明",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": true,
+                "description": "提取具体异常习惯内容；未说明具体习惯输出“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

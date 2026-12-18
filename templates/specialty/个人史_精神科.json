@@ -1,0 +1,497 @@
+{
+  "template_id": "personal_history_psychiatry",
+  "template_name": "个人史_精神科模板",
+  "module_key": "personal_history",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "个人史（精神科）",
+  "prompt_hint": "1. 专用于精神科入院记录的个人史（籍贯、母孕/出生/成长发育、学业工作、特殊嗜好、爱好、婚姻状况及次数、病前性格与人际经济状况）。\n2. 严禁由工作单位或居住地推断籍贯；只有“母孕期”和“出生情况”包含“不详”选项，其余未配置“不详”的字段在患者答“不清楚”时必须直接省略。\n3. 精神科个人史自带婚姻状况与婚姻次数，若同时启用通用婚育史则各自提取明确提及的字段，互不外推。",
+  "fields": [
+    {
+      "key": "native_place",
+      "name": "籍贯",
+      "field_type": "text",
+      "format": "short",
+      "description": "仅当资料明确说明籍贯时提取；严禁根据工作单位或现住址推断。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "maternal_pregnancy_status",
+      "name": "母孕期",
+      "field_type": "select_with_fields",
+      "options": ["正常", "不详", "异常"],
+      "description": "提取母孕期情况（支持输出“不详”）；若为“异常”，需提取具体异常说明。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "异常": [
+          {
+            "key": "detail",
+            "name": "母孕期异常说明",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": true,
+            "description": "提取母孕期异常具体情况；未说明具体异常输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "birth_condition",
+      "name": "出生情况",
+      "field_type": "select_with_fields",
+      "options": ["顺产", "难产", "不详"],
+      "description": "提取出生情况（支持输出“不详”）；若为“难产”且说明了情况则提取detail。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "难产": [
+          {
+            "key": "detail",
+            "name": "难产说明",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "仅在资料说明难产过程或伴随窒息/损伤时提取；未说明则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "childhood_health",
+      "name": "幼年",
+      "field_type": "select_with_fields",
+      "options": ["体健", "体弱"],
+      "description": "提取幼年体质状况；若选“体弱”且说明表现则提取detail。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "体弱": [
+          {
+            "key": "detail",
+            "name": "幼年体弱说明",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "仅在资料说明幼年体弱原因或表现时提取；未说明则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "speech_and_motor_development",
+      "name": "言语与运动发育",
+      "field_type": "select_with_fields",
+      "options": ["良好", "一般", "差"],
+      "description": "提取言语与运动发育评价；若选“差”且有说明则提取detail。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "差": [
+          {
+            "key": "detail",
+            "name": "发育差说明",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "仅在资料补充发育迟缓具体表现时提取；未说明则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "school_enrollment",
+      "name": "入学情况",
+      "field_type": "select_with_fields",
+      "options": ["适龄", "提前", "延后", "未"],
+      "description": "提取入学时机；若选“未”（未入学）且有原因说明则提取detail。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "未": [
+          {
+            "key": "detail",
+            "name": "未入学原因说明",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "仅在资料说明未入学原因时提取；未说明则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "academic_and_education",
+      "name": "成绩与受教育年限",
+      "field_type": "group",
+      "description": "提取在校成绩及受教育年数，未提及的子项省略。",
+      "children": [
+        {
+          "key": "academic_performance",
+          "name": "成绩",
+          "field_type": "single_select",
+          "options": ["良好", "一般", "差"],
+          "description": "提取学习成绩评价。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "education_years",
+          "name": "受教育年限",
+          "field_type": "quantity",
+          "default_unit": "年",
+          "value_kind": "duration",
+          "allow_custom_unit": true,
+          "description": "提取明确提及的受教育年限，默认单位“年”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "major_psychic_trauma_in_growth",
+      "name": "成长过程重大精神创伤",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "判断成长过程中有无重大精神创伤；若选“有”，需提取创伤事件详情。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "detail",
+            "name": "精神创伤详情",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": true,
+            "description": "提取具体精神创伤事件及发生时间；未说明具体事件输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "work_history",
+      "name": "工作情况",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "判断有无工作经历或目前工作；若选“有”且补充工作内容则提取detail。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "detail",
+            "name": "工作说明",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "仅在资料说明具体职业、工作年限或就业稳定性时提取；未说明则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "special_habits",
+      "name": "生活上特殊嗜好",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "判断生活上有无特殊嗜好（含烟、酒、毒品及其他）；若仅直接提及吸烟/饮酒/吸毒，则选“有”并提取对应子项，未提到的嗜好子项直接省略。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "smoking_history",
+            "name": "吸烟史",
+            "field_type": "select_with_fields",
+            "options": ["无", "有"],
+            "required_when_triggered": false,
+            "description": "仅在资料提及吸烟情况时输出；若为“有”，提取平均量（默认支/日）与时间（默认年）。未提及则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true,
+            "conditional_branches": {
+              "有": [
+                {
+                  "key": "average",
+                  "name": "平均吸烟量",
+                  "field_type": "quantity",
+                  "default_unit": "支/日",
+                  "value_kind": "number",
+                  "allow_custom_unit": true,
+                  "description": "提取平均吸烟量，默认“支/日”（1包=20支可换算）。未提及输出“未提及”。",
+                  "source_mode": "fact",
+                  "time_scope": "all",
+                  "highlight": true
+                },
+                {
+                  "key": "duration",
+                  "name": "吸烟时间",
+                  "field_type": "quantity",
+                  "default_unit": "年",
+                  "value_kind": "duration",
+                  "allow_custom_unit": true,
+                  "description": "提取吸烟持续时间，默认“年”。未提及输出“未提及”。",
+                  "source_mode": "fact",
+                  "time_scope": "all",
+                  "highlight": true
+                }
+              ]
+            }
+          },
+          {
+            "key": "drinking_history",
+            "name": "饮酒史",
+            "field_type": "select_with_fields",
+            "options": ["无", "有"],
+            "required_when_triggered": false,
+            "description": "仅在资料提及饮酒情况时输出；若为“有”，提取平均量（默认mL/日）与时间（默认年）。未提及则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true,
+            "conditional_branches": {
+              "有": [
+                {
+                  "key": "average",
+                  "name": "平均饮酒量",
+                  "field_type": "quantity",
+                  "default_unit": "mL/日",
+                  "value_kind": "number",
+                  "allow_custom_unit": true,
+                  "description": "提取平均饮酒量，默认“mL/日”（若为两/瓶/杯按实际单位改写unit）。未提及输出“未提及”。",
+                  "source_mode": "fact",
+                  "time_scope": "all",
+                  "highlight": true
+                },
+                {
+                  "key": "duration",
+                  "name": "饮酒时间",
+                  "field_type": "quantity",
+                  "default_unit": "年",
+                  "value_kind": "duration",
+                  "allow_custom_unit": true,
+                  "description": "提取饮酒持续时间，默认“年”。未提及输出“未提及”。",
+                  "source_mode": "fact",
+                  "time_scope": "all",
+                  "highlight": true
+                }
+              ]
+            }
+          },
+          {
+            "key": "drug_exposure_history",
+            "name": "毒品接触史",
+            "field_type": "select_with_fields",
+            "options": ["无", "有"],
+            "required_when_triggered": false,
+            "description": "仅在资料提及毒品接触情况时输出；若为“有”，需提取毒品名称。未提及则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false,
+            "conditional_branches": {
+              "有": [
+                {
+                  "key": "drug_name",
+                  "name": "毒品名称",
+                  "field_type": "text",
+                  "format": "short",
+                  "description": "提取毒品名称；未说明名称输出“未提及”。",
+                  "source_mode": "fact",
+                  "time_scope": "all",
+                  "highlight": false
+                }
+              ]
+            }
+          },
+          {
+            "key": "other_habits",
+            "name": "其他特殊嗜好",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "提取烟酒毒以外的其他特殊嗜好（如槟榔、镇静药物滥用、赌博成瘾等）。未提及则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "hobbies",
+      "name": "平素爱好",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "判断平素有无兴趣爱好；若选“有”需提取具体爱好。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "detail",
+            "name": "爱好说明",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": true,
+            "description": "提取具体兴趣爱好；未说明具体内容输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "marital_history",
+      "name": "婚姻状况与婚姻史",
+      "field_type": "group",
+      "description": "提取精神科个人史中的婚姻状况与婚姻次数，未提及的子项省略。",
+      "children": [
+        {
+          "key": "marital_status",
+          "name": "婚姻状况",
+          "field_type": "single_select",
+          "options": ["未婚", "有配偶", "离异", "丧偶"],
+          "description": "提取明确提及的婚姻状况（如“已婚/再婚”对应“有配偶”）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "marriage_count",
+          "name": "婚姻史次数",
+          "field_type": "quantity",
+          "default_unit": "次",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取明确提及的婚姻次数，默认单位“次”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "premorbid_interpersonal_relationship",
+      "name": "病前人际关系",
+      "field_type": "select_with_fields",
+      "options": ["良好", "一般", "差"],
+      "description": "提取病前人际关系评价；若选“差”且有补充说明则提取detail。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "差": [
+          {
+            "key": "detail",
+            "name": "人际关系差说明",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "仅在资料说明人际关系差的具体表现时提取；未说明则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "premorbid_personality",
+      "name": "病前性格",
+      "field_type": "select_with_fields",
+      "options": ["内向", "外向"],
+      "description": "提取病前性格倾向（“内向”或“外向”）；若补充了具体性格特征描述（如敏感、孤僻、急躁、开朗等）则提取detail。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "内向": [
+          {
+            "key": "detail",
+            "name": "性格补充描述",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "仅在资料补充了内向以外的具体性格特点时提取；未说明则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ],
+        "外向": [
+          {
+            "key": "detail",
+            "name": "性格补充描述",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "仅在资料补充了外向以外的具体性格特点时提取；未说明则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "economic_status",
+      "name": "经济状况",
+      "field_type": "select_with_fields",
+      "options": ["满意", "一般", "差"],
+      "description": "提取家庭/个人经济状况评价；若选“差”且有说明则提取detail。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "差": [
+          {
+            "key": "detail",
+            "name": "经济状况差说明",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "仅在资料说明经济困难具体情况时提取；未说明则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    }
+  ]
+}
