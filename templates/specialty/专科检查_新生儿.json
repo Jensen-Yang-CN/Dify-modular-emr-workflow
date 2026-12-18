@@ -1,0 +1,345 @@
+{
+  "template_id": "specialist_exam_neonatology_general",
+  "template_name": "专科检查_新生儿模板",
+  "module_key": "specialist_exam_neonatology",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "新生儿专科查体",
+  "prompt_hint": "专门提取新生儿特有体征与原始反射（先锋头、头颅血肿、前后囟cm、骨缝、呼吸暂停、吸吮/觅食/握持/拥抱反射及简易胎龄评估）；未提及项目省略。",
+  "fields": [
+    {
+      "key": "general_neonatal_signs",
+      "name": "新生儿一般反应与呼吸",
+      "field_type": "group",
+      "description": "提取新生儿反应、面色、哭声及呼吸节律/暂停情况，未提及省略。",
+      "children": [
+        {
+          "key": "reaction",
+          "name": "反应",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取新生儿反应（如反应可、反应差、激惹等），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "complexion",
+          "name": "面色",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取新生儿面色（如红润、苍白、发绀等），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "cry",
+          "name": "哭声",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取新生儿哭声（如响亮、微弱、尖叫、呻吟等），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "respiratory_rhythm",
+          "name": "呼吸节律",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取新生儿呼吸节律（如规则、不规则、周期性呼吸等），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "apnea",
+          "name": "呼吸暂停",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取有无呼吸暂停及发作描述，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "cranial_and_facial",
+      "name": "新生儿头颅与五官",
+      "field_type": "group",
+      "description": "提取新生儿头颅产伤、囟门骨缝及五官特有检查，未提及省略。",
+      "children": [
+        {
+          "key": "caput_succedaneum",
+          "name": "先锋头（产瘤）",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取有无先锋头/产瘤及部位大小，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "cephalohematoma",
+          "name": "头颅血肿",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取有无头颅血肿及部位大小，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "anterior_fontanel",
+          "name": "前囟",
+          "field_type": "quantity",
+          "default_unit": "cm",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取前囟大小（如“<mark>1.5×1.5</mark>” unit=\"cm\"）及平/隆起/凹陷状态，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "posterior_fontanel",
+          "name": "后囟",
+          "field_type": "quantity",
+          "default_unit": "cm",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取后囟大小或闭合状态（默认单位“cm”），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "cranial_sutures",
+          "name": "骨缝",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取颅骨缝闭合、分离或重叠情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "gaze",
+          "name": "凝视",
+          "field_type": "single_select",
+          "options": ["无", "有"],
+          "description": "提取有无眼球凝视，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "eye_tremor",
+          "name": "眼球震颤",
+          "field_type": "single_select",
+          "options": ["无", "有"],
+          "description": "提取有无眼球震颤，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "eye_discharge",
+          "name": "眼分泌物",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无眼分泌物；若为“有”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "分泌物描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述眼分泌物侧别及性状，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "auricle_development",
+          "name": "耳郭发育",
+          "field_type": "single_select",
+          "options": ["正常", "异常"],
+          "description": "提取耳郭发育情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "ear_canal_malformation",
+          "name": "外耳道畸形",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无外耳道畸形；若为“有”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "畸形描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述外耳道畸形情况，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "nasal_malformation",
+          "name": "鼻畸形",
+          "field_type": "single_select",
+          "options": ["无", "有"],
+          "description": "提取有无鼻畸形，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "perioral_lip_cyanosis",
+          "name": "口周、唇发绀",
+          "field_type": "single_select",
+          "options": ["无", "有"],
+          "description": "提取有无口周或唇发绀，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "palate",
+          "name": "腭",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取腭部情况（如腭完整、有无腭裂等），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "neck_and_chest",
+      "name": "新生儿颈部与心前区",
+      "field_type": "group",
+      "description": "提取新生儿颈部抵抗度、斜颈、包块及心前区隆起，未提及省略。",
+      "children": [
+        {
+          "key": "neck_resistance",
+          "name": "颈部抵抗度",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取颈部抵抗度，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "torticollis",
+          "name": "斜颈",
+          "field_type": "single_select",
+          "options": ["无", "有"],
+          "description": "提取有无斜颈，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "neck_mass",
+          "name": "颈部包块",
+          "field_type": "single_select",
+          "options": ["无", "有"],
+          "description": "提取有无颈部包块，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "precordial_bulge",
+          "name": "心前区隆起",
+          "field_type": "single_select",
+          "options": ["无", "有"],
+          "description": "提取有无心前区隆起，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "primitive_reflexes_and_gestation",
+      "name": "原始反射与胎龄评估",
+      "field_type": "group",
+      "description": "提取新生儿神经原始反射及简易胎龄评估，未提及省略。",
+      "children": [
+        {
+          "key": "sucking_reflex",
+          "name": "吸吮反射",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取吸吮反射情况（引出、正常、减弱、消失等），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "rooting_reflex",
+          "name": "觅食反射",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取觅食反射情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "grasping_reflex",
+          "name": "握持反射",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取握持反射情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "moro_reflex",
+          "name": "拥抱反射",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取拥抱反射情况（完全/不完全/未引出等），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "simple_gestational_age_assessment",
+          "name": "简易胎龄评估",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取简易胎龄评估结果（适用于早产儿、胎龄与实际不相符者生后一周内评估），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    }
+  ]
+}

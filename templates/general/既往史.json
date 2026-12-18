@@ -1,0 +1,864 @@
+{
+  "template_id": "past_medical_history_general",
+  "template_name": "通用既往史模板",
+  "module_key": "past_medical_history",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "既往史",
+  "prompt_hint": "1. 患者回答“不清楚/不知道/没体检过/没注意过”时，若字段没有“不详”选项则必须直接省略，严禁写成“无”。\n2. 严禁将本次入院的主诉或现病史急性症状（如“因反复头痛2天来住院”）误填入既往史系统回顾，也不得把现病史正文抄进系统回顾detail。\n3. 方案A分工：确诊慢病/重大疾病（高血压、糖尿病等）放specific_diseases，系统症状放system_review，不重复；联动分支内的multi_select直接输出扁平数组（如\"symptoms\": [\"尿频\", \"尿急\"]），不得包一层selected对象。\n4. 笼统否认过敏史同时拆分为药物与食物过敏史均为“无”；other_past_history严禁写入个人史、婚育史、家族史。",
+  "fields": [
+    {
+      "key": "past_history_excerpt",
+      "name": "既往史摘录或综合疾病史",
+      "field_type": "text",
+      "format": "paragraph",
+      "description": "仅当资料以高度概括的“既往史摘录”或无法拆分到下方细项的整段综合“疾病史”形式呈现时提取；若已拆分提取到下方具体疾病史或系统回顾，则省略此项避免重复。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "general_health_status",
+      "name": "平时/平素健康状况",
+      "field_type": "single_select",
+      "options": ["一般", "良好", "较差"],
+      "description": "提取患者平时或平素健康状况评价（“一般/还行/尚可”映射为“一般”，“良好/健康/体健”映射为“良好”，“差/较差”映射为“较差”）。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "system_review",
+      "name": "疾病史（系统回顾）",
+      "field_type": "group",
+      "description": "按系统回顾提取明确在既往史/系统回顾语境下问及的既往症状；未提及或回答不清楚的系统整项省略。严禁把本次就诊的主诉或现病史急性起病症状（如“因反复头痛2天来住院”）误填入系统回顾，也不得把现病史正文整段复制到detail。分工原则（方案A）：确诊的具体慢性病/重大疾病归入specific_diseases，不重复写入system_review。选“有”后：multi_select子字段（symptoms）必须直接输出扁平字符串数组（有预设外症状时加“其他”并填同级other_description），仅当需要补充既往发病时间及目前状况且未与现病史重复时才填detail，否则省略detail。",
+      "children": [
+        {
+          "key": "respiratory_symptoms",
+          "name": "呼吸系统症状",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断有无呼吸系统症状；若为“有”，命中预设选项输出symptoms，预设外症状选“其他”并填other_description；若另提及发病时间及目前状况则在detail补充，未提及的子项省略。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "symptoms",
+                "name": "症状表现",
+                "field_type": "multi_select",
+                "options": ["反复咽痛", "慢性咳嗽", "咳痰", "咯血", "哮喘", "呼吸困难", "其他"],
+                "has_other": true,
+                "other_key": "other_description",
+                "required_when_triggered": false,
+                "description": "选择明确存在的呼吸系统症状；仅当存在上述6项之外的症状时才选“其他”并在other_description描述；若仅通过自由文本描述时间状况未提具体症状名则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              },
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "提取该系统症状的发病时间、治疗演变及目前状况；若仅选出症状选项而未提及时间或现状，则省略本项。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "circulatory_symptoms",
+          "name": "循环系统症状",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断有无循环系统症状（已明确诊断的高血压归入specific_diseases，不重复写入）；若为“有”，按实际输出symptoms或detail，未提及的子项省略。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "symptoms",
+                "name": "症状表现",
+                "field_type": "multi_select",
+                "options": ["心悸", "活动后气促", "咯血", "下肢水肿", "心前区痛", "晕厥", "高血压", "其他"],
+                "has_other": true,
+                "other_key": "other_description",
+                "required_when_triggered": false,
+                "description": "选择明确存在的循环系统症状（注：明确诊断的高血压病史优先输出至specific_diseases.hypertension，不重复输出）；预设外症状选“其他”并在other_description描述。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              },
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "提取该系统症状的发病时间及目前状况；未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "digestive_symptoms",
+          "name": "消化系统症状",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断有无消化系统症状；若为“有”，按实际输出symptoms或detail，未提及的子项省略。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "symptoms",
+                "name": "症状表现",
+                "field_type": "multi_select",
+                "options": ["食欲减退", "反酸", "嗳气", "恶心", "呕吐", "胃痛", "腹痛", "便秘", "腹泻", "呕血", "黑便", "便血", "黄疸", "其他"],
+                "has_other": true,
+                "other_key": "other_description",
+                "required_when_triggered": false,
+                "description": "选择明确存在的消化系统症状；仅当存在上述13项之外的症状时才选“其他”并在other_description描述。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              },
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "提取该系统症状的发病时间及目前状况；未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "urinary_symptoms",
+          "name": "泌尿系统症状",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断有无泌尿系统症状；若为“有”，按实际输出symptoms或detail，未提及的子项省略。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "symptoms",
+                "name": "症状表现",
+                "field_type": "multi_select",
+                "options": ["腰痛", "尿频", "尿急", "尿痛", "排尿困难", "血尿", "尿量异常", "夜尿增多", "面部水肿", "其他"],
+                "has_other": true,
+                "other_key": "other_description",
+                "required_when_triggered": false,
+                "description": "选择明确存在的泌尿系统症状；仅当存在上述9项之外的症状时才选“其他”并在other_description描述。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              },
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "提取该系统症状的发病时间及目前状况；未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "hematologic_symptoms",
+          "name": "血液系统症状",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断有无血液系统症状；若为“有”，按实际输出symptoms或detail，未提及的子项省略。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "symptoms",
+                "name": "症状表现",
+                "field_type": "multi_select",
+                "options": ["乏力", "头昏", "眼花", "耳鸣", "齿龈出血", "鼻出血", "皮下出血", "其他"],
+                "has_other": true,
+                "other_key": "other_description",
+                "required_when_triggered": false,
+                "description": "选择明确存在的血液系统症状；仅当存在上述7项之外的症状时才选“其他”并在other_description描述。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              },
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "提取该系统症状的发病时间及目前状况；未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "endocrine_metabolic_symptoms",
+          "name": "内分泌代谢症状",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断有无内分泌代谢症状（已明确诊断的糖尿病、高脂血症归入specific_diseases，不重复写入）；若为“有”，按实际输出symptoms或detail，未提及的子项省略。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "symptoms",
+                "name": "症状表现",
+                "field_type": "multi_select",
+                "options": ["食欲亢进", "食欲减退", "怕热", "怕冷", "多饮", "多尿", "显著肥胖", "明显消瘦", "毛发增多", "毛发脱落", "色素沉着", "性功能改变", "其他"],
+                "has_other": true,
+                "other_key": "other_description",
+                "required_when_triggered": false,
+                "description": "选择明确存在的内分泌代谢症状；仅当存在上述12项之外的症状时才选“其他”并在other_description描述。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              },
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "提取该系统症状的发病时间及目前状况；未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "nervous_symptoms",
+          "name": "神经系统症状",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "专门记录“神经系统症状”（与下方“神经精神症状”严格区分：明确提到“神经系统症状”或上述躯体神经症状时走本字段，不重复写入neuropsychiatric_symptoms）。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "symptoms",
+                "name": "症状表现",
+                "field_type": "multi_select",
+                "options": ["头昏", "头痛", "眩晕", "记忆力减退", "视力障碍", "失眠", "嗜睡", "昏厥", "意识障碍", "抽搐", "瘫痪", "感觉异常", "其他"],
+                "has_other": true,
+                "other_key": "other_description",
+                "required_when_triggered": false,
+                "description": "选择明确存在的神经系统症状；仅当存在上述12项之外的神经系统症状时才选“其他”并在other_description描述。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              },
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "提取神经系统症状的发病时间及目前状况；未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "neuropsychiatric_symptoms",
+          "name": "神经精神症状",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "专门记录“神经精神症状”（仅当输入明确问及“神经精神症状”或陈述精神心理异常如抑郁、焦虑、躁狂、幻觉、精神分裂等表现时使用；与nervous_symptoms严格区分，不重复输出）。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "症状、发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": true,
+                "description": "描述明确的神经精神症状表现、发病时间及目前状况；若仅说“有神经精神症状”未提具体表现则输出“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "reproductive_symptoms",
+          "name": "生殖系统症状",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断有无生殖系统症状；若为“有”，填写具体情况、发病时间及目前状况，未描述则输出“未提及”。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "具体情况及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": true,
+                "description": "描述明确提及的生殖系统症状、发病时间及目前状况；未描述则输出“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "musculoskeletal_symptoms",
+          "name": "运动系统症状",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "判断有无运动系统症状；若为“有”，按实际输出symptoms或detail，未提及的子项省略。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "symptoms",
+                "name": "症状表现",
+                "field_type": "multi_select",
+                "options": ["游走性关节炎", "关节痛", "关节红肿", "关节变形", "肌肉痛", "肌肉萎缩", "其他"],
+                "has_other": true,
+                "other_key": "other_description",
+                "required_when_triggered": false,
+                "description": "选择明确存在的运动系统症状；仅当存在上述6项之外的症状（如颈痛、腰痛等）时才选“其他”并在other_description描述。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              },
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "提取运动系统症状的发病时间及目前状况；未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "specific_diseases",
+      "name": "特定既往疾病史",
+      "field_type": "group",
+      "description": "方案A分工：记录明确诊断或明确排查的特定慢性病及重大疾病（如糖尿病、高血压、高脂血症、心脏疾患、脑卒中史、肝炎、结核），不与system_review重复；未提及的疾病整项省略。",
+      "children": [
+        {
+          "key": "hypertension",
+          "name": "高血压",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无高血压病史；若为“有”且提及发病时间、最高血压、用药或目前控制状况则在detail记录，未提细节则省略detail。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "记录高血压病程、最高血压、服药及控制情况；未提及细节则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "diabetes",
+          "name": "糖尿病",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无糖尿病史；若为“有”且提及发病时间及目前状况则在detail记录，未提细节则省略detail。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "记录糖尿病病程、分型（有明确提及时）、治疗及控制情况；未提及细节则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "hyperlipidemia",
+          "name": "高脂血症",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无高脂血症史；若为“有”且提及发病时间及目前状况则在detail记录，未提细节则省略detail。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "记录高脂血症发病时间及目前治疗控制情况；未提及细节则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "hepatitis",
+          "name": "肝炎",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无肝炎史（若已在infectious_disease_history中作为“病毒性肝炎”记录则不再重复输出）；若为“有”且提及时间及现状则在detail记录。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "记录肝炎类型、发病时间及目前状况；未提及细节则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "tuberculosis",
+          "name": "结核",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无结核病史（若已在infectious_disease_history中记录则不再重复输出）；若为“有”且提及部位、时间及现状则在detail记录。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "记录结核部位、发病时间、抗结核治疗及目前痊愈/控制情况；未提及细节则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "stroke_history",
+          "name": "脑卒中史",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无脑卒中（脑梗死、脑出血等）病史；若为“有”且提及发病时间及目前状况则在detail记录。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "记录脑卒中类型、发病时间及目前遗留症状或恢复情况；未提及细节则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "cardiac_disease",
+          "name": "心脏疾患",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无心脏疾患（如冠心病、房颤、风心病等）病史；若为“有”且提及疾病名称、发病时间及目前状况则在detail记录。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "发病时间及目前状况",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "记录心脏疾患具体诊断名称、发病时间及目前控制情况；未提及细节则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "infectious_disease_history",
+      "name": "传染病史",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "提取传染病史选择及具体病种或经过（预设外传染病如肺结核、梅毒等选“其他”并在other_description描述；若仅自由文本描述发病时间及目前状况可填detail）。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "diseases",
+            "name": "传染病名称",
+            "field_type": "multi_select",
+            "options": ["伤寒", "痢疾", "病毒性肝炎", "疟疾", "血吸虫病", "流行性出血热", "钩端螺旋体病", "其他"],
+            "has_other": true,
+            "other_key": "other_description",
+            "required_when_triggered": false,
+            "description": "选择明确提及的传染病；若为上述7项之外的传染病，选“其他”并在other_description填写名称。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          },
+          {
+            "key": "detail",
+            "name": "发病时间及目前状况",
+            "field_type": "text",
+            "format": "paragraph",
+            "required_when_triggered": false,
+            "description": "记录传染病的发病时间、诊治经过及目前状况；若仅选出传染病名称及明确否认某些传染病而无具体时间经过，则省略本项。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "vaccination_history",
+      "name": "预防接种史",
+      "field_type": "select_with_fields",
+      "options": ["无", "有", "不详"],
+      "description": "提取预防接种史（“未接种”对应“无”，“按计划接种”对应“有”）；若选“有”且明确提到了具体预防接种药品/疫苗名称，则在vaccine_name输出，若仅说“按计划接种”未提具体药品名称则省略vaccine_name。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "vaccine_name",
+            "name": "预防接种药品",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "填写明确的接种疫苗或预防接种药品名称及时间（如有）；未提及具体药品名称（如仅说按计划接种）则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "surgery_and_trauma_history",
+      "name": "手术外伤史",
+      "field_type": "group",
+      "description": "分别提取手术史与外伤史，需综合独立传入的【手术史】参数与对话内容。",
+      "children": [
+        {
+          "key": "surgery_history",
+          "name": "手术",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无既往手术史；若为“有”，填写手术名称及时间，缺少名称或时间时如实写明已有部分或缺失写“未提及”。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "surgery_name_and_time",
+                "name": "手术名称及时间",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": true,
+                "description": "记录手术名称及手术时间，时间/数值使用<mark>标注；若只知道做过手术而未说明具体名称和时间，输出“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "trauma_history",
+          "name": "外伤",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无既往外伤史；若为“有”，填写外伤情况及时间。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "trauma_detail_and_time",
+                "name": "外伤情况及时间",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": true,
+                "description": "记录外伤部位、情况及发生时间，时间/数值使用<mark>标注；若未说明具体情况与时间，输出“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "blood_transfusion_history",
+      "name": "输血史",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "提取输血史；若为“有”，展开输血成分、输血时间及输血不良反应，缺项输出“未提及”。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "blood_products",
+            "name": "输血成分",
+            "field_type": "multi_select",
+            "options": ["全血", "血浆", "成分血", "特殊成分血", "血液制品"],
+            "has_other": false,
+            "required_when_triggered": true,
+            "description": "提取明确的输血成分类型；若未说明具体输血成分，输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          },
+          {
+            "key": "transfusion_time",
+            "name": "输血时间",
+            "field_type": "quantity",
+            "default_unit": "年/月/日",
+            "value_kind": "date",
+            "allow_custom_unit": true,
+            "required_when_triggered": true,
+            "description": "提取输血发生时间，若仅提及年月则unit设为“年/月”，仅提及年份则unit设为“年”；未提及则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          },
+          {
+            "key": "transfusion_reaction",
+            "name": "输血不良反应",
+            "field_type": "select_with_fields",
+            "options": ["无", "有"],
+            "required_when_triggered": true,
+            "description": "提取是否发生输血不良反应；若选“有”需填写临床表现，未提及则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true,
+            "conditional_branches": {
+              "有": [
+                {
+                  "key": "clinical_manifestation",
+                  "name": "临床表现",
+                  "field_type": "text",
+                  "format": "short",
+                  "required_when_triggered": true,
+                  "description": "描述输血不良反应表现，未提及则输出“未提及”。",
+                  "source_mode": "fact",
+                  "time_scope": "all",
+                  "highlight": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "abo_blood_type",
+      "name": "ABO血型",
+      "field_type": "single_select",
+      "options": ["A", "B", "O", "AB", "不详"],
+      "description": "提取明确提及的ABO血型；未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "rh_blood_type",
+      "name": "Rh血型",
+      "field_type": "single_select",
+      "options": ["阴", "阳", "不详"],
+      "description": "提取明确提及的Rh血型（阴性对应“阴”，阳性对应“阳”）；未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "drug_allergy_history",
+      "name": "药物过敏史",
+      "field_type": "select_with_fields",
+      "options": ["无", "有", "不详"],
+      "description": "提取药物过敏史（注：若资料笼统陈述“无过敏史”或“否认药物食物过敏史”，需同时将drug_allergy_history和food_allergy_history均输出为{\"selected\":\"无\"}）；若选“有”，必须同时输出过敏药物名称和临床表现（缺失项填“未提及”）。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "allergic_drug_name",
+            "name": "过敏药物名称",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": true,
+            "description": "提取过敏药物名称，未提及则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          },
+          {
+            "key": "clinical_manifestation",
+            "name": "临床表现",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": true,
+            "description": "提取药物过敏临床表现（如皮疹、呼吸困难、休克等），未提及则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "food_allergy_history",
+      "name": "食物过敏史",
+      "field_type": "select_with_fields",
+      "options": ["无", "有", "不详"],
+      "description": "提取食物过敏史（注：若资料笼统陈述“无过敏史”或“否认药物食物过敏史”，需同时将drug_allergy_history和food_allergy_history均输出为{\"selected\":\"无\"}）；若选“有”，必须同时输出过敏食物名称和临床表现（缺失项填“未提及”）。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "allergic_food_name",
+            "name": "过敏食物名称",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": true,
+            "description": "提取过敏食物名称，未提及则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          },
+          {
+            "key": "clinical_manifestation",
+            "name": "临床表现",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": true,
+            "description": "提取食物过敏临床表现，未提及则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "other_past_history",
+      "name": "既往史其他",
+      "field_type": "text",
+      "format": "paragraph",
+      "description": "仅提取属于既往史范畴但无法归入上述任何分类的其他医疗经历（对应模板末尾“其他：____”）；严禁将属于个人史（如吸烟史、戒烟、饮酒史、戒酒、毒品接触史、居住地）、婚育史、月经史或家族史的内容填入此项。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    }
+  ]
+}

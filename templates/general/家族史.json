@@ -1,0 +1,93 @@
+{
+  "template_id": "family_history_general",
+  "template_name": "通用家族史模板",
+  "module_key": "family_history",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "家族史",
+  "prompt_hint": "严格区分患者本人疾病与亲属疾病；未问及某位亲属则省略；若确认健在但未提及是否患病，illness输出“未提及”；已故未提及死因，cause_of_death输出“未提及”。",
+  "fields": [
+    {
+      "key": "father",
+      "name": "父亲情况",
+      "field_type": "select_with_fields",
+      "options": ["健在", "已故"],
+      "description": "提取父亲健康状况；若选“健在”，填写患病情况（若明确无疾病可填“无”或“体健”，未说明是否患病填“未提及”）；若选“已故”，填写死因（未说明死因填“未提及”）。未提及父亲情况则整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "健在": [
+          {
+            "key": "illness",
+            "name": "患病",
+            "field_type": "text",
+            "format": "short",
+            "description": "填写父亲患病情况（如高血压、糖尿病等，明确体健无病写“无”）；若仅说健在未提及是否患病，输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ],
+        "已故": [
+          {
+            "key": "cause_of_death",
+            "name": "死因",
+            "field_type": "text",
+            "format": "short",
+            "description": "填写父亲死因及死亡年龄（有明确提及时）；未说明死因则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "mother",
+      "name": "母亲情况",
+      "field_type": "select_with_fields",
+      "options": ["健在", "已故"],
+      "description": "提取母亲健康状况；若选“健在”，填写患病情况；若选“已故”，填写死因。未提及母亲情况则整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "健在": [
+          {
+            "key": "illness",
+            "name": "患病",
+            "field_type": "text",
+            "format": "short",
+            "description": "填写母亲患病情况（明确体健无病写“无”）；若仅说健在未提及是否患病，输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ],
+        "已故": [
+          {
+            "key": "cause_of_death",
+            "name": "死因",
+            "field_type": "text",
+            "format": "short",
+            "description": "填写母亲死因及死亡年龄（有明确提及时）；未说明死因则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "other_family_history",
+      "name": "其他家族成员及遗传/传染病史",
+      "field_type": "text",
+      "format": "paragraph",
+      "description": "提取兄弟姐妹、子女及其他亲属健康与患病情况，重点记录与现病相关的遗传性疾病、传染性疾病及家族聚集性疾病，或明确否认家族遗传病史的原意。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    }
+  ]
+}

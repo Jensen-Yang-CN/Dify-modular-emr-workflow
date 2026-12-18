@@ -1,0 +1,31 @@
+{
+  "template_id": "auxiliary_exam_and_initial_diagnosis_general",
+  "template_name": "通用辅助检查与初步诊断模板",
+  "module_key": "auxiliary_exam_and_initial_diagnosis",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "门（急）诊及院外重要辅助检查与初步诊断",
+  "prompt_hint": "1. 辅助检查仅记录入院评估时已完成且已出结果的检查，按时间顺序编号，保留数值、单位及实际检查日期。\n2. 初步诊断仅提取医生明确提出的诊断，保留“考虑”“待排”“疑似”等确定性限定词，严禁模型自行推断或确诊。",
+  "fields": [
+    {
+      "key": "auxiliary_examination",
+      "name": "门（急）诊及院外重要辅助检查",
+      "field_type": "text",
+      "format": "list",
+      "description": "按实际发生时间顺序提取门（急）诊及院外已出结果的重要辅助检查，逐条包含日期、医疗机构（有提及时）、检查项目、关键数值及单位、异常提示与结论（按“1. ...\\n2. ...”编号）；数值、日期及时间使用<mark>标注。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "initial_diagnosis",
+      "name": "初步诊断",
+      "field_type": "text",
+      "format": "list",
+      "description": "提取医生明确提出或确认的入院初步诊断，按主要诊断在前、次要诊断在后逐项列出（“1. ...\\n2. ...”编号，诊断名称末尾不加句号）；忠实保留“考虑”“待排”“疑似”等确定性限定词，严禁模型自行推断确诊。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    }
+  ]
+}

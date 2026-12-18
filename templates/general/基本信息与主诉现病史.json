@@ -1,0 +1,265 @@
+{
+  "template_id": "basic_info_and_illness_general",
+  "template_name": "通用患者基本信息与主诉现病史模板",
+  "module_key": "basic_info_and_illness",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "患者基本信息、主诉与现病史",
+  "prompt_hint": "1. 严格禁止根据工作单位或地名推断职业（如由某厂推断为工人）、家庭住址或常住地；“长期住在某地”仅属于个人史的经常居留地，不得填入家庭（户口）住址。\n2. “陪同入院/代诉病史的家属”只填入病史陈述者及关系，不得直接推定为紧急联系人（仅明确提及联系人时才填contact_person）。\n3. 现病史只写本次入院主诉疾病的起病演变、诊疗经过与一般情况，严禁混入既往慢病、过敏史、预防接种、吸烟史、饮酒史、毒品接触史及医生单纯提问。",
+  "fields": [
+    {
+      "key": "patient_name",
+      "name": "姓名",
+      "field_type": "text",
+      "description": "提取患者姓名。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "gender",
+      "name": "性别",
+      "field_type": "single_select",
+      "options": ["男", "女"],
+      "description": "仅依据明确陈述的性别提取，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "age",
+      "name": "年龄",
+      "field_type": "quantity",
+      "default_unit": "岁",
+      "value_kind": "number",
+      "allow_custom_unit": true,
+      "description": "提取患者年龄，默认单位为“岁”；若为新生儿或婴幼儿使用月、天等单位，按实际单位输出。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "department_ward",
+      "name": "科别（病区）",
+      "field_type": "text",
+      "description": "提取就诊/住院科别及病区名称，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "bed_number",
+      "name": "床号",
+      "field_type": "text",
+      "description": "提取住院床号，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "inpatient_record_number",
+      "name": "住院病历号",
+      "field_type": "text",
+      "description": "提取住院病历号/住院号，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "ethnicity",
+      "name": "民族",
+      "field_type": "text",
+      "description": "提取民族（如汉族、回族等），未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "birthplace",
+      "name": "出生地",
+      "field_type": "text",
+      "description": "提取明确提及的出生地；不得将现住址或籍贯误填为出生地。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "native_place",
+      "name": "籍贯",
+      "field_type": "text",
+      "description": "提取明确提及的籍贯，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "occupation",
+      "name": "职业",
+      "field_type": "text",
+      "description": "仅当资料明确说出具体职业名称（如教师、工人、农民、干部、退休、自由职业等）时提取；严禁仅凭工作单位名称（如“在某工厂/某公司上班”）自行推断职业。未明确提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "marital_status",
+      "name": "婚姻状况",
+      "field_type": "text",
+      "description": "提取患者明确提及的婚姻状况（如未婚、已婚、离异、丧偶等），未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "id_card_number",
+      "name": "身份证号",
+      "field_type": "text",
+      "description": "提取患者身份证号码，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "work_unit",
+      "name": "工作单位",
+      "field_type": "text",
+      "description": "提取工作单位名称，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "work_phone",
+      "name": "工作单位电话",
+      "field_type": "text",
+      "description": "提取工作单位联系电话，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "home_address",
+      "name": "家庭（户口）住址",
+      "field_type": "text",
+      "description": "仅当资料明确提及家庭住址或户口所在地时提取；严禁把个人史中的“经常居留地/长期居住地”或工作单位城市误填为家庭（户口）住址。未明确提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "home_phone",
+      "name": "家庭电话",
+      "field_type": "text",
+      "description": "提取患者家庭或本人联系电话，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "contact_person",
+      "name": "联系人",
+      "field_type": "text",
+      "description": "仅当资料明确提及紧急联系人/联系人姓名时提取；严禁将“陪同入院”或“代诉病史的家属”自动推定为联系人。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "contact_relationship",
+      "name": "联系人与患者关系",
+      "field_type": "text",
+      "description": "仅当明确提及紧急联系人时提取联系人与患者的关系；不得仅因陪同或代诉关系自动填报。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "contact_address",
+      "name": "联系人地址",
+      "field_type": "text",
+      "description": "提取联系人住址，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "contact_phone",
+      "name": "联系人电话",
+      "field_type": "text",
+      "description": "提取联系人电话，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "admission_time",
+      "name": "入院时间",
+      "field_type": "quantity",
+      "default_unit": "年/月/日 时:分",
+      "value_kind": "date",
+      "allow_custom_unit": true,
+      "description": "提取患者明确提及的入院时间（年月日及具体时分，若仅提到年月日则按“年/月/日”作为unit输出），不得用系统当前时间替代。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "history_narrator",
+      "name": "病史陈述者",
+      "field_type": "text",
+      "description": "提取病史陈述者（如患者本人或家属姓名），未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "narrator_relationship",
+      "name": "陈述者与患者关系",
+      "field_type": "text",
+      "description": "提取病史陈述者与患者的关系（如本人、配偶、子女等），未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "format": "short"
+    },
+    {
+      "key": "chief_complaint",
+      "name": "主诉",
+      "field_type": "text",
+      "description": "提取促使本次入院的主要症状或体征及持续时间，采用“主要症状（部位、性质）+持续时间”简洁短语表达，末尾不加句号；数字与单位整体使用<mark>标注。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "format": "short"
+    },
+    {
+      "key": "present_illness",
+      "name": "现病史",
+      "field_type": "text",
+      "description": "围绕本次入院主诉疾病按时间顺序整理起病情况、主要症状特点及演变、伴随症状与明确阴性表现、院外诊疗经过及一般情况变化；仅写明确提及内容，严禁自行补写未问及项目，也严禁将独立的既往慢性病史、系统回顾、手术外伤史、过敏史、预防接种史及个人史（吸烟、戒烟、饮酒、毒品接触史）混入现病史。数字、日期及持续时间使用<mark>标注。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "format": "paragraph"
+    }
+  ]
+}

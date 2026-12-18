@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.zip
+*.rar
+*.pdf
+.DS_Store
+Thumbs.db
+.env
+.venv/
+venv/
+*.local.*

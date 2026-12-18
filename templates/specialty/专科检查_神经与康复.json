@@ -1,0 +1,323 @@
+{
+  "template_id": "specialist_exam_neuro_rehab_general",
+  "template_name": "专科检查_神经与康复模板",
+  "module_key": "specialist_exam_neuro_rehab",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "神经外科与康复科专科检查",
+  "prompt_hint": "专门提取神经外科与康复科精细专科检查：失语语言功能、12对脑神经、偏瘫分离/共同运动与Brunnstrom分级、轻瘫试验、浅深皮层感觉、ADL Barthel评分、自主神经及二便功能；严格区分左右侧别，未查项省略。",
+  "fields": [
+    {
+      "key": "speech_function",
+      "name": "语言功能",
+      "field_type": "group",
+      "description": "提取失语检查结果，未提及项省略。",
+      "children": [
+        {
+          "key": "motor_aphasia",
+          "name": "运动性失语",
+          "field_type": "single_select",
+          "options": ["有", "无"],
+          "description": "提取有无运动性失语，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "sensory_aphasia",
+          "name": "感觉性失语",
+          "field_type": "single_select",
+          "options": ["有", "无"],
+          "description": "提取有无感觉性失语，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "mixed_aphasia",
+          "name": "混合性失语",
+          "field_type": "single_select",
+          "options": ["有", "无"],
+          "description": "提取有无混合性失语，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "cranial_nerves",
+      "name": "脑神经（Ⅰ–Ⅻ对）",
+      "field_type": "group",
+      "description": "按对数分组提取脑神经检查结果，注意保留左右侧别；未检查的对数整项省略。",
+      "children": [
+        {
+          "key": "cn_1_olfactory",
+          "name": "Ⅰ.嗅神经（嗅觉）",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取左、右嗅觉检查结果，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "cn_2_optic",
+          "name": "Ⅱ.视神经（视力/视野/眼底）",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取左右视力、视野及眼底检查结果，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "cn_3_4_6_ocular",
+          "name": "Ⅲ.Ⅳ.Ⅵ.动眼/滑车/外展神经",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取睑下垂、眼裂、复视、眼球位置/运动/震颤、瞳孔大小形状及直接/交感(间接)/调节反射，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "cn_5_trigeminal",
+          "name": "Ⅴ.三叉神经",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取面部痛温觉与触觉、三叉神经痛/出口点压痛、直接/间接角膜反射、运动下颌偏向、咀嚼肌及颞肌情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "cn_7_facial",
+          "name": "Ⅶ.面神经",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取皱额、闭目、鼓腮、示齿、噘嘴、口角及鼻唇沟对称情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "cn_8_vestibulocochlear",
+          "name": "Ⅷ.位听神经",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取听力（正常/减退）、Rinne试验、Weber试验、有无眩晕及耳鸣，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "cn_9_10_glossopharyngeal_vagus",
+          "name": "Ⅸ.Ⅹ.舌咽、迷走神经",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取发音/构音障碍、吞咽/呛咳/鼻饲、软腭及悬雍垂运动、咽反射，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "cn_11_accessory",
+          "name": "Ⅺ.副神经",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取转颈、耸肩、胸锁乳突肌及斜方肌肌力与肌萎缩情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "cn_12_hypoglossal",
+          "name": "Ⅻ.舌下神经",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取伸舌居中/偏斜、舌肌萎缩及舌肌纤颤情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "motor_and_rehab_evaluation",
+      "name": "运动功能与康复评定",
+      "field_type": "group",
+      "description": "提取偏瘫、Brunnstrom分级、肌群肌力、轻瘫与共济试验及ADL评分，未提及省略。",
+      "children": [
+        {
+          "key": "hemiplegia_and_synergy",
+          "name": "偏瘫、分离与共同运动",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取双侧正常或左/右侧障碍、上下肢分离运动与共同运动有无，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "brunnstrom_stage",
+          "name": "Brunnstrom分级",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取上臂、手、下肢Brunnstrom分级（几级），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "detailed_muscle_strength",
+          "name": "精细肌力与握力",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取握力及上下肢近端/远端屈肌与伸肌肌力分级，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "paresis_and_ataxia_tests",
+          "name": "轻瘫试验与共济运动",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取分指试验、伸腕(腕背伸)试验、平举试验、Mingazzini试验、BarreⅠ/Ⅱ试验及指鼻/轮替/跟膝胫/Romberg试验结果，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "muscle_atrophy_and_fasciculation",
+          "name": "肌肉萎缩与肌束震颤",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取肌肉萎缩与肌束震颤情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "adl_barthel_score",
+          "name": "ADL（Barthel指数得分）",
+          "field_type": "quantity",
+          "default_unit": "分",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取日常生活活动能力Barthel指数得分，默认单位“分”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "sensory_function",
+      "name": "感觉功能",
+      "field_type": "group",
+      "description": "提取浅感觉、深感觉、皮层觉、感觉平面及神经牵引/压痛，未提及省略。",
+      "children": [
+        {
+          "key": "superficial_sensation",
+          "name": "浅感觉",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取痛觉、温度觉、轻触觉等浅感觉检查结果，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "deep_sensation",
+          "name": "深感觉",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取位置觉、震动觉、运动觉等深感觉检查结果，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "cortical_sensation",
+          "name": "皮层觉",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取实体觉、两点辨别觉、图形觉等皮层觉检查结果，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "sensory_level",
+          "name": "感觉平面（脊髓病变）",
+          "field_type": "text",
+          "format": "short",
+          "description": "描述脊髓病变感觉平面及性质，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "nerve_root_and_trunk_signs",
+          "name": "神经根牵引痛与神经干压痛",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取神经根牵引痛（如直腿抬高试验）及神经干压痛情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "autonomic_and_sphincter",
+      "name": "自主神经与二便功能",
+      "field_type": "group",
+      "description": "提取自主神经体征及大小便功能，未提及省略。",
+      "children": [
+        {
+          "key": "autonomic_signs",
+          "name": "自主神经检查",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取立毛反射、皮肤划痕试验及异常出汗（有/无）等结果，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "bowel_function",
+          "name": "大便功能",
+          "field_type": "single_select",
+          "options": ["正常", "秘结", "失禁"],
+          "description": "提取大便功能状态，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "bladder_function",
+          "name": "小便功能",
+          "field_type": "single_select",
+          "options": ["正常", "潴留", "失禁"],
+          "description": "提取小便功能状态，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "intracranial_pressure_and_deficit_summary",
+      "name": "颅内压增高与感觉运动障碍情况",
+      "field_type": "text",
+      "format": "paragraph",
+      "description": "提取颅内压增高体征及神经系统感觉、运动障碍专科总结描述，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    }
+  ]
+}

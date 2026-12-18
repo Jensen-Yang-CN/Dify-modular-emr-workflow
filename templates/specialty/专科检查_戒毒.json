@@ -1,0 +1,166 @@
+{
+  "template_id": "specialist_exam_detox_general",
+  "template_name": "专科检查_戒毒模板",
+  "module_key": "specialist_exam_detox",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "戒毒专项检查",
+  "prompt_hint": "专门提取戒毒科特有体征与精神检查：鼻中隔穿孔、静脉穿刺针痕及部位、精神检查（行为、认知、情感）及其他发现；未提及项省略。",
+  "fields": [
+    {
+      "key": "nasal_septum_perforation",
+      "name": "鼻中隔穿孔",
+      "field_type": "single_select",
+      "options": ["无", "有"],
+      "description": "提取有无鼻中隔穿孔，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "venipuncture_scars_detail",
+      "name": "静脉穿刺针痕及部位",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "提取有无静脉穿刺针痕；若为“有”，填写分布部位。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "site",
+            "name": "针痕部位",
+            "field_type": "text",
+            "format": "short",
+            "description": "填写静脉穿刺针痕具体部位（如双肘窝、手背、下肢等），未说明填“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "psychiatric_behavior",
+      "name": "精神检查-行为",
+      "field_type": "select_with_fields",
+      "options": ["正常", "异常", "其他"],
+      "description": "提取精神检查行为评估；若为“异常”或“其他”，填写描述。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "异常": [
+          {
+            "key": "detail",
+            "name": "异常描述",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "描述异常行为表现，未说明则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ],
+        "其他": [
+          {
+            "key": "detail",
+            "name": "其他描述",
+            "field_type": "text",
+            "format": "short",
+            "description": "描述行为其他情况，未说明填“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "psychiatric_cognition",
+      "name": "精神检查-认知",
+      "field_type": "select_with_fields",
+      "options": ["正常", "异常", "其他"],
+      "description": "提取精神检查认知评估；若为“异常”或“其他”，填写描述。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "异常": [
+          {
+            "key": "detail",
+            "name": "异常描述",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "描述异常认知表现，未说明则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ],
+        "其他": [
+          {
+            "key": "detail",
+            "name": "其他描述",
+            "field_type": "text",
+            "format": "short",
+            "description": "描述认知其他情况，未说明填“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "psychiatric_affect",
+      "name": "精神检查-情感",
+      "field_type": "select_with_fields",
+      "options": ["正常", "异常", "其他"],
+      "description": "提取精神检查情感评估；若为“异常”或“其他”，填写描述。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "异常": [
+          {
+            "key": "detail",
+            "name": "异常描述",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "描述异常情感表现，未说明则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ],
+        "其他": [
+          {
+            "key": "detail",
+            "name": "其他描述",
+            "field_type": "text",
+            "format": "short",
+            "description": "描述情感其他情况，未说明填“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "detox_other",
+      "name": "戒毒查体其他发现",
+      "field_type": "text",
+      "format": "paragraph",
+      "description": "提取戒毒科查体末尾“其他（____）”中的未归类发现，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    }
+  ]
+}

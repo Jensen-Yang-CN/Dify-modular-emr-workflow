@@ -1,0 +1,147 @@
+{
+  "template_id": "marital_reproductive_history_general",
+  "template_name": "通用婚育史模板",
+  "module_key": "marital_reproductive_history",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "婚育史",
+  "prompt_hint": "不得根据患者年龄或性别自行推断婚姻、妊娠、分娩或配偶健康状况；仅提取明确提及的婚育史变量，未提及则省略。",
+  "fields": [
+    {
+      "key": "patient_sex",
+      "name": "婚育史性别",
+      "field_type": "single_select",
+      "options": ["男", "女"],
+      "description": "提取婚育史对应的患者性别。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "marriage_age",
+      "name": "结婚年龄",
+      "field_type": "quantity",
+      "default_unit": "岁",
+      "value_kind": "number",
+      "allow_custom_unit": true,
+      "description": "提取结婚年龄，默认单位“岁”。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "gravidity",
+      "name": "妊娠次数",
+      "field_type": "quantity",
+      "default_unit": "次",
+      "value_kind": "number",
+      "allow_custom_unit": true,
+      "description": "提取妊娠总次数（如“孕2产1”对应妊娠2次），默认单位“次”。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "parity",
+      "name": "产次",
+      "field_type": "quantity",
+      "default_unit": "次",
+      "value_kind": "number",
+      "allow_custom_unit": true,
+      "description": "提取生产总次数，默认单位“次”。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "delivery_outcomes",
+      "name": "分娩与流产明细",
+      "field_type": "group",
+      "description": "按实际提及提取各类分娩及流产次数，未提及的子项省略。",
+      "children": [
+        {
+          "key": "spontaneous_delivery_count",
+          "name": "自然生产次数",
+          "field_type": "quantity",
+          "default_unit": "次",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取自然生产（顺产）次数，默认单位“次”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "operative_delivery_count",
+          "name": "手术产次数",
+          "field_type": "quantity",
+          "default_unit": "次",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取手术产（如剖宫产、产钳助产等）次数，默认单位“次”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "spontaneous_abortion_count",
+          "name": "自然流产次数",
+          "field_type": "quantity",
+          "default_unit": "次",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取自然流产次数，默认单位“次”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "induced_abortion_count",
+          "name": "人工流产次数",
+          "field_type": "quantity",
+          "default_unit": "次",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取人工流产次数，默认单位“次”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "preterm_birth_count",
+          "name": "早产次数",
+          "field_type": "quantity",
+          "default_unit": "次",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取早产次数，默认单位“次”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "stillbirth_count",
+          "name": "死产次数",
+          "field_type": "quantity",
+          "default_unit": "次",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取死产次数，默认单位“次”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "spouse_health_status",
+      "name": "配偶健康状况",
+      "field_type": "single_select",
+      "options": ["良", "差"],
+      "description": "提取明确提及的配偶健康状况（“良好/健康”对应“良”，“较差/患病”对应“差”）。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    }
+  ]
+}

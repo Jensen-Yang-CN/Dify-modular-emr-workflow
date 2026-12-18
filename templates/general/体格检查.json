@@ -1,0 +1,2988 @@
+{
+  "template_id": "physical_examination_general",
+  "template_name": "通用体格检查模板",
+  "module_key": "physical_examination",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "体格检查",
+  "prompt_hint": "1. 严格区分左右侧别（左/右切勿混淆）与各测量单位（℃、次/分、mmHg、kg/g、cm、m²、mm、肋间、横指）。\n2. 仅提取本次入院实际完成且明确陈述的查体项目；未查或未提及的系统/部位整项省略，严禁脑补“正常”“阴性”或“未见异常”。\n3. 联动分支下的multi_select子字段（如affected_sides、abnormalities）直接输出扁平字符串数组；标注required_when_triggered=false的扩展子项未提及时省略。",
+  "fields": [
+    {
+      "key": "vital_signs",
+      "name": "生命体征",
+      "field_type": "group",
+      "description": "提取本次入院实际测量的生命体征，未提及的项目省略。",
+      "children": [
+        {
+          "key": "temperature",
+          "name": "体温",
+          "field_type": "quantity",
+          "default_unit": "℃",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取体温测量值，默认单位“℃”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "pulse_rate",
+          "name": "脉搏",
+          "field_type": "quantity",
+          "default_unit": "次/分",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取脉搏频率，默认单位“次/分”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "pulse_rhythm",
+          "name": "脉搏节律及性状",
+          "field_type": "select_with_fields",
+          "options": ["规则", "不规则", "洪大", "细弱", "未及"],
+          "description": "提取脉搏节律及性状（规则/不规则/洪大/细弱/未及）；若为“不规则”，填写具体描述，未说明具体表现则省略。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "不规则": [
+              {
+                "key": "detail",
+                "name": "不规则描述",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "描述脉搏不规则情况，未说明则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "respiratory_rate",
+          "name": "呼吸",
+          "field_type": "quantity",
+          "default_unit": "次/分",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取呼吸频率，默认单位“次/分”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "respiratory_rhythm",
+          "name": "呼吸节律及通畅度",
+          "field_type": "select_with_fields",
+          "options": ["规则", "不规则", "平稳", "急促", "困难", "衰竭", "通畅", "不通畅", "鼾声", "酒味"],
+          "description": "提取呼吸节律及呼吸状态（如规则/不规则/平稳/急促/困难/衰竭/通畅/不通畅/鼾声/酒味）；若为“不规则”或“不通畅”（如分泌物、舌后坠），填写具体描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "不规则": [
+              {
+                "key": "detail",
+                "name": "不规则描述",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "描述呼吸不规则情况，未说明则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ],
+            "不通畅": [
+              {
+                "key": "detail",
+                "name": "不通畅原因",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "描述气道不通畅原因（如分泌物、舌后坠等），未说明则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "blood_pressure",
+          "name": "血压",
+          "field_type": "quantity",
+          "default_unit": "mmHg",
+          "value_kind": "bp",
+          "allow_custom_unit": true,
+          "description": "提取血压（格式如“<mark>120/80</mark>”，默认单位“mmHg”）。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "weight",
+          "name": "体重",
+          "field_type": "quantity",
+          "default_unit": "kg",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取体重，成人及儿童默认单位“kg”，新生儿按实际单位“g”输出。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "height",
+          "name": "身高/身长",
+          "field_type": "quantity",
+          "default_unit": "cm",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取身高或身长，默认单位“cm”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "body_surface_area",
+          "name": "体表面积",
+          "field_type": "quantity",
+          "default_unit": "m²",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取体表面积（常见于肿瘤科），默认单位“m²”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "head_circumference",
+          "name": "头围",
+          "field_type": "quantity",
+          "default_unit": "cm",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取头围（常见于儿科/新生儿科），默认单位“cm”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "chest_circumference",
+          "name": "胸围",
+          "field_type": "quantity",
+          "default_unit": "cm",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取胸围（常见于新生儿科），默认单位“cm”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "upper_arm_circumference",
+          "name": "上臂围",
+          "field_type": "quantity",
+          "default_unit": "cm",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取上臂围（常见于儿科），默认单位“cm”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "general_status",
+      "name": "一般情况",
+      "field_type": "group",
+      "description": "提取明确提及的一般情况查体项目；严禁把未提及项目脑补为“正常”。",
+      "children": [
+        {
+          "key": "development",
+          "name": "发育",
+          "field_type": "single_select",
+          "options": ["正常", "不良", "超常"],
+          "description": "提取发育情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "nutrition",
+          "name": "营养",
+          "field_type": "single_select",
+          "options": ["良好", "中等", "不良", "过剩", "恶病质"],
+          "description": "提取营养状态（“差”映射为“不良”），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "facies",
+          "name": "面容",
+          "field_type": "select_with_fields",
+          "options": ["正常", "急性面容", "慢性面容", "贫血面容", "淡漠", "痛苦面容", "其他"],
+          "description": "提取面容；若为“其他”，填写具体面容描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "其他": [
+              {
+                "key": "detail",
+                "name": "其他面容描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述其他特殊面容，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "expression",
+          "name": "表情",
+          "field_type": "select_with_fields",
+          "options": ["自如", "淡漠", "痛苦", "其他"],
+          "description": "提取表情（“正常”可映射为“自如”）；若为“其他”，填写具体描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "其他": [
+              {
+                "key": "detail",
+                "name": "其他表情描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "填写具体表情描述，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "cooperation",
+          "name": "检查合作",
+          "field_type": "single_select",
+          "options": ["是", "否"],
+          "description": "提取是否配合检查（“查体合作”对应“是”，“不合作/无法配合”对应“否”），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "body_type",
+          "name": "体型/体态",
+          "field_type": "single_select",
+          "options": ["无力型", "正力型", "超力型", "高", "中", "矮", "胖", "瘦"],
+          "description": "提取体型（无力型/正力型/超力型）或体态（高/中/矮/胖/瘦），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "gait",
+          "name": "步态",
+          "field_type": "select_with_fields",
+          "options": ["正常", "平稳", "搀扶", "担架", "异常"],
+          "description": "提取步态（“不正常”映射为“异常”）；若为“异常”，填写具体异常步态描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "描述异常步态，未说明具体表现则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "posture",
+          "name": "体位",
+          "field_type": "select_with_fields",
+          "options": ["自动体位", "被动体位", "强迫体位", "角弓反张"],
+          "description": "提取体位（“自动/被动/强迫”对应相应体位）；若为“强迫体位”，填写具体强迫体位描述（如端坐呼吸、强迫侧卧位等）。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "强迫体位": [
+              {
+                "key": "detail",
+                "name": "强迫体位描述",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "填写具体强迫体位名称或描述，未说明则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "consciousness",
+          "name": "神志",
+          "field_type": "single_select",
+          "options": ["清楚", "嗜睡", "模糊", "昏睡", "浅昏迷", "中度昏迷", "深昏迷", "谵妄", "烦躁", "恍惚", "躁动"],
+          "description": "提取神志状态（“清醒”映射为“清楚”，“轻度/中度/深度昏迷”对应“浅/中度/深昏迷”），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "ecog_score",
+          "name": "PS评分（ECOG）",
+          "field_type": "single_select",
+          "options": ["0", "1", "2", "3", "4"],
+          "description": "提取肿瘤体力状况ECOG/PS评分（0~4分），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "gcs_score",
+          "name": "GCS评分（格拉斯哥昏迷评分）",
+          "field_type": "quantity",
+          "default_unit": "分",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取GCS格拉斯哥评分总分或E/V/M分项结果，默认单位“分”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "skin_and_mucosa",
+      "name": "皮肤、黏膜",
+      "field_type": "group",
+      "description": "提取皮肤及黏膜查体发现，未提及的项目省略。",
+      "children": [
+        {
+          "key": "color",
+          "name": "色泽及温湿度",
+          "field_type": "single_select",
+          "options": ["正常", "红润", "苍白", "潮红", "发绀", "黄疸", "色素沉着", "温暖", "厥冷", "失水", "瘀斑"],
+          "description": "提取皮肤黏膜色泽或温湿度状态（注：若另有具体皮下出血描述也可归入subcutaneous_hemorrhage，不重复输出），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "rash",
+          "name": "皮疹",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无皮疹；若为“有”，填写类型及分布，未说明填“未提及”。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "type_and_distribution",
+                "name": "类型及分布",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述皮疹类型及分布部位，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "subcutaneous_hemorrhage",
+          "name": "皮下出血",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无皮下出血；若为“有”，填写类型及分布。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "type_and_distribution",
+                "name": "类型及分布",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述皮下出血（瘀点、紫癜、瘀斑等）类型及分布，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "edema",
+          "name": "水肿",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无水肿；若为“有”，填写部位及程度。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "site_and_degree",
+                "name": "部位及程度",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述水肿部位及程度（如双下肢轻度凹陷性水肿），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "liver_palm",
+          "name": "肝掌",
+          "field_type": "single_select",
+          "options": ["无", "有"],
+          "description": "提取有无肝掌，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "spider_nevus",
+          "name": "蜘蛛痣",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无蜘蛛痣；若为“有”，填写部位。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "site",
+                "name": "部位",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述蜘蛛痣分布部位，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "other",
+          "name": "皮肤黏膜其他表现",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取皮肤温度、湿度、弹性、瘢痕等其他明确记录，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "lymph_nodes",
+      "name": "淋巴结",
+      "field_type": "group",
+      "description": "提取浅表淋巴结查体情况。",
+      "children": [
+        {
+          "key": "superficial_lymphadenopathy",
+          "name": "浅表淋巴结肿大",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取浅表淋巴结是否肿大（“未扪及”映射为“无”）；若为“有”，按实际提及填写部位、质地、边界、触痛、活动度、最大淋巴结直径或综合描述，未提及的子项省略。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "site",
+                "name": "部位",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "肿大淋巴结分布部位；未单独提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              },
+              {
+                "key": "consistency",
+                "name": "质地",
+                "field_type": "single_select",
+                "options": ["软", "中等", "硬"],
+                "required_when_triggered": false,
+                "description": "肿大淋巴结质地；未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              },
+              {
+                "key": "border",
+                "name": "边界",
+                "field_type": "single_select",
+                "options": ["清楚", "模糊", "不清楚"],
+                "required_when_triggered": false,
+                "description": "肿大淋巴结边界；未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              },
+              {
+                "key": "tenderness",
+                "name": "触痛",
+                "field_type": "single_select",
+                "options": ["无", "有"],
+                "required_when_triggered": false,
+                "description": "肿大淋巴结有无触痛；未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              },
+              {
+                "key": "mobility",
+                "name": "活动度",
+                "field_type": "single_select",
+                "options": ["活动", "半固定", "固定"],
+                "required_when_triggered": false,
+                "description": "肿大淋巴结活动度；未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              },
+              {
+                "key": "max_diameter",
+                "name": "最大淋巴结直径",
+                "field_type": "quantity",
+                "default_unit": "cm",
+                "value_kind": "number",
+                "allow_custom_unit": true,
+                "required_when_triggered": false,
+                "description": "最大淋巴结直径或长×宽（如“<mark>2.0×1.5</mark>” unit=\"cm\"）；未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              },
+              {
+                "key": "detail",
+                "name": "其他综合描述",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "其余未能拆入上述子项的肿大淋巴结特征描述；若上面子项均已覆盖或未提则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "head",
+      "name": "头部",
+      "field_type": "group",
+      "description": "提取头部查体发现，未提及的项目省略。",
+      "children": [
+        {
+          "key": "head_shape",
+          "name": "头颅形态",
+          "field_type": "select_with_fields",
+          "options": ["正常", "畸形"],
+          "description": "提取头颅形态；若为“畸形”，填写具体描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "畸形": [
+              {
+                "key": "detail",
+                "name": "畸形描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述头颅畸形情况，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "fontanel",
+          "name": "囟门",
+          "field_type": "select_with_fields",
+          "options": ["闭合", "不闭合"],
+          "description": "提取囟门闭合情况（“已闭”映射为“闭合”；若仅说“前囟平坦/隆起/凹陷”选“不闭合”并在detail填对应张力状态）；若为“不闭合”，填写大小、张力（平坦/凹陷/隆起）等描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "不闭合": [
+              {
+                "key": "detail",
+                "name": "囟门描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述囟门大小及张力（如平坦、隆起、凹陷，前囟<mark>1.5cm×1.5cm</mark>），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "hair_distribution",
+          "name": "头发分布",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取头发分布情况；若为“异常”，描述具体异常表现。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述头发分布异常情况，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "other",
+          "name": "头部其他",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取头颅大小、外形、压痛、肿块等其他记录，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "eyes",
+      "name": "眼",
+      "field_type": "group",
+      "description": "提取眼部查体项目，未提及的项目省略。",
+      "children": [
+        {
+          "key": "eye_sockets",
+          "name": "眼窝",
+          "field_type": "single_select",
+          "options": ["正常", "凹陷"],
+          "description": "提取眼窝情况（常见于儿科脱水评估），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "exophthalmos",
+          "name": "突眼",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取有无眼球突出及侧别描述，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "eyelids",
+          "name": "眼睑",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取眼睑水肿、下垂等情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "conjunctiva",
+          "name": "结膜",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取结膜充血、苍白、出血等情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "sclera",
+          "name": "巩膜",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取巩膜有无黄染等情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "cornea",
+          "name": "角膜",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取角膜透明度、溃疡等情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "pupils",
+          "name": "瞳孔",
+          "field_type": "select_with_fields",
+          "options": ["等圆等大", "不等"],
+          "description": "提取瞳孔是否等圆等大及左右直径（单位mm）；缺项填“未提及”。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "等圆等大": [
+              {
+                "key": "left_diameter",
+                "name": "左瞳孔直径",
+                "field_type": "quantity",
+                "default_unit": "mm",
+                "value_kind": "number",
+                "allow_custom_unit": true,
+                "description": "提取左眼瞳孔直径，默认单位“mm”；未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              },
+              {
+                "key": "right_diameter",
+                "name": "右瞳孔直径",
+                "field_type": "quantity",
+                "default_unit": "mm",
+                "value_kind": "number",
+                "allow_custom_unit": true,
+                "description": "提取右眼瞳孔直径，默认单位“mm”；未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ],
+            "不等": [
+              {
+                "key": "left_diameter",
+                "name": "左瞳孔直径",
+                "field_type": "quantity",
+                "default_unit": "mm",
+                "value_kind": "number",
+                "allow_custom_unit": true,
+                "description": "提取左眼瞳孔直径，默认单位“mm”；未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              },
+              {
+                "key": "right_diameter",
+                "name": "右瞳孔直径",
+                "field_type": "quantity",
+                "default_unit": "mm",
+                "value_kind": "number",
+                "allow_custom_unit": true,
+                "description": "提取右眼瞳孔直径，默认单位“mm”；未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "light_reflex",
+          "name": "瞳孔对光反射",
+          "field_type": "select_with_fields",
+          "options": ["正常", "迟钝", "消失"],
+          "description": "提取瞳孔对光反射情况；若为“迟钝”或“消失”，标记异常侧别（左/右），未说明侧别填“未提及”。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "迟钝": [
+              {
+                "key": "affected_sides",
+                "name": "迟钝侧别",
+                "field_type": "multi_select",
+                "options": ["左", "右"],
+                "has_other": false,
+                "description": "选择迟钝侧别（双侧全选），未提及具体侧别填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ],
+            "消失": [
+              {
+                "key": "affected_sides",
+                "name": "消失侧别",
+                "field_type": "multi_select",
+                "options": ["左", "右"],
+                "has_other": false,
+                "description": "选择消失侧别（双侧全选），未提及具体侧别填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "other",
+          "name": "眼部其他",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取眼球运动、视力等其他眼部查体内容，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "ears",
+      "name": "耳",
+      "field_type": "group",
+      "description": "提取耳部查体项目，未提及的项目省略。",
+      "children": [
+        {
+          "key": "auricle",
+          "name": "耳郭",
+          "field_type": "select_with_fields",
+          "options": ["正常", "畸形", "其他"],
+          "description": "提取耳郭形态；若为“畸形”或“其他”，填写具体描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "畸形": [
+              {
+                "key": "detail",
+                "name": "畸形描述",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "描述耳郭畸形情况，未说明则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ],
+            "其他": [
+              {
+                "key": "detail",
+                "name": "其他描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述耳郭其他异常，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "ear_canal_discharge",
+          "name": "外耳道分泌物",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取外耳道有无分泌物；若为“有”，填写左右侧情况及性质，缺项填“未提及”。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "left",
+                "name": "左侧",
+                "field_type": "text",
+                "format": "short",
+                "description": "记录左侧分泌物情况（有/无或具体描述），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              },
+              {
+                "key": "right",
+                "name": "右侧",
+                "field_type": "text",
+                "format": "short",
+                "description": "记录右侧分泌物情况（有/无或具体描述），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              },
+              {
+                "key": "nature",
+                "name": "性质",
+                "field_type": "text",
+                "format": "short",
+                "description": "记录分泌物性质（如脓性、血性、浆液性等），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "mastoid_tenderness",
+          "name": "乳突压痛",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无乳突压痛；若为“有”，说明左右侧。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "left",
+                "name": "左侧",
+                "field_type": "text",
+                "format": "short",
+                "description": "左侧乳突压痛情况，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              },
+              {
+                "key": "right",
+                "name": "右侧",
+                "field_type": "text",
+                "format": "short",
+                "description": "右侧乳突压痛情况，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "hearing_impairment",
+          "name": "听力障碍",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无听力障碍；若为“有”，填写具体描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述听力障碍侧别及程度，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "other",
+          "name": "耳部其他",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取耳廓、鼓膜等其他记录，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "nose",
+      "name": "鼻",
+      "field_type": "group",
+      "description": "提取鼻部查体项目，未提及的项目省略。",
+      "children": [
+        {
+          "key": "nasal_flaring",
+          "name": "鼻翼扇动",
+          "field_type": "single_select",
+          "options": ["无", "有"],
+          "description": "提取有无鼻翼扇动，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "nasal_discharge",
+          "name": "分泌物",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取鼻腔有无分泌物；若为“有”，填写性状。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "character",
+                "name": "性状",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述鼻腔分泌物性状，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "sinus_tenderness",
+          "name": "鼻旁窦压痛",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无鼻旁窦压痛；若为“有”，填写部位。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "site",
+                "name": "部位",
+                "field_type": "text",
+                "format": "short",
+                "description": "填写压痛部位（如额窦、上颌窦、筛窦等），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "other",
+          "name": "鼻部其他",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取鼻外形、鼻中隔偏曲、鼻黏膜等其他描述，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "oral_cavity",
+      "name": "口腔",
+      "field_type": "group",
+      "description": "提取口腔查体各部位情况，未提及的项目省略。",
+      "children": [
+        {
+          "key": "lips",
+          "name": "唇",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取口唇色泽（如红润、苍白、发绀）、疱疹、皲裂等情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "oral_mucosa",
+          "name": "黏膜",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取口腔黏膜有无出血点、溃疡、鹅口疮、Koplik's斑（麻疹黏膜斑）等，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "tongue",
+          "name": "舌",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取舌质、舌苔、伸舌偏斜、震颤等，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "tonsils",
+          "name": "扁桃体",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取扁桃体肿大（如Ⅰ度/Ⅱ度/Ⅲ度）、充血、脓苔等，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "pharynx",
+          "name": "咽",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取咽部充血、淋巴滤泡增生等情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "teeth",
+          "name": "齿",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取牙齿缺失、龋齿、义齿、牙龈出血等，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "voice",
+          "name": "声音",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取声音情况（如声音嘶哑、失音、正常等），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "neck",
+      "name": "颈部",
+      "field_type": "group",
+      "description": "提取颈部查体项目，未提及的项目省略。",
+      "children": [
+        {
+          "key": "neck_stiffness",
+          "name": "颈项强直",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无颈项强直；若为“有”，提取下颌距胸骨横指数。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "chin_sternum_distance",
+                "name": "下颌距胸骨",
+                "field_type": "quantity",
+                "default_unit": "横指",
+                "value_kind": "number",
+                "allow_custom_unit": true,
+                "description": "提取下颌距胸骨距离，默认单位“横指”（如实际用cm表示按cm输出）；未提及填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "carotid_artery",
+          "name": "颈动脉",
+          "field_type": "single_select",
+          "options": ["搏动正常", "搏动增强", "搏动减弱", "搏动消失"],
+          "description": "提取颈动脉搏动情况（“正常”映射为“搏动正常”，“增加”映射为“搏动增强”），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "hepatojugular_reflux",
+          "name": "肝颈静脉回流征",
+          "field_type": "single_select",
+          "options": ["阴性", "阳性"],
+          "description": "提取肝颈静脉回流征结果，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "trachea",
+          "name": "气管",
+          "field_type": "select_with_fields",
+          "options": ["正中", "偏移"],
+          "description": "提取气管位置；若为“偏移”，记录向左或向右偏移情况。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "偏移": [
+              {
+                "key": "left",
+                "name": "左偏情况",
+                "field_type": "text",
+                "format": "short",
+                "description": "记录向左偏移情况（无左偏填“无”或写明偏移程度），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              },
+              {
+                "key": "right",
+                "name": "右偏情况",
+                "field_type": "text",
+                "format": "short",
+                "description": "记录向右偏移情况（无右偏填“无”或写明偏移程度），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "thyroid",
+          "name": "甲状腺",
+          "field_type": "select_with_fields",
+          "options": ["正常", "肿大"],
+          "description": "提取甲状腺情况；若为“肿大”，描述分度、质地、结节、压痛等。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "肿大": [
+              {
+                "key": "detail",
+                "name": "描述",
+                "field_type": "text",
+                "format": "paragraph",
+                "description": "描述甲状腺肿大程度及特征，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "vascular_murmur",
+          "name": "颈部血管杂音",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取颈部有无血管杂音；若为“有”，填写具体描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "detail",
+                "name": "描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述血管杂音部位与性质，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "neck_subcutaneous_emphysema",
+          "name": "颈部皮下气肿",
+          "field_type": "single_select",
+          "options": ["无", "有"],
+          "description": "提取颈部有无皮下气肿，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "jugular_vein",
+          "name": "颈静脉",
+          "field_type": "single_select",
+          "options": ["正常", "塌陷", "充盈", "怒张"],
+          "description": "提取颈静脉充盈状态，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "chest",
+      "name": "胸部",
+      "field_type": "group",
+      "description": "提取胸部一般查体情况，未提及的项目省略。",
+      "children": [
+        {
+          "key": "thorax",
+          "name": "胸廓",
+          "field_type": "select_with_fields",
+          "options": ["正常", "桶状胸", "膨隆", "凹陷", "畸形"],
+          "description": "提取胸廓形态；若为“膨隆”“凹陷”或“畸形”，填写具体部位或描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "膨隆": [
+              {
+                "key": "left",
+                "name": "左侧",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "左侧膨隆情况，未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              },
+              {
+                "key": "right",
+                "name": "右侧",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "右侧膨隆情况，未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              },
+              {
+                "key": "precordial",
+                "name": "心前区",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "心前区膨隆情况，未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ],
+            "凹陷": [
+              {
+                "key": "left",
+                "name": "左侧",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "左侧凹陷情况，未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              },
+              {
+                "key": "right",
+                "name": "右侧",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "右侧凹陷情况，未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              },
+              {
+                "key": "precordial",
+                "name": "心前区",
+                "field_type": "text",
+                "format": "short",
+                "required_when_triggered": false,
+                "description": "心前区凹陷情况，未提及则省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ],
+            "畸形": [
+              {
+                "key": "detail",
+                "name": "畸形描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述胸廓畸形（如鸡胸、漏斗胸、胸廓不对称等），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "breasts",
+          "name": "乳房",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取乳房查体情况；若为“异常”，填写具体表现。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述乳房异常（如肿块、压痛、泌乳、对称性等），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "nipples",
+          "name": "乳头",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取乳头查体情况（常见于产科/乳腺评估）；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述乳头异常（如凹陷、皲裂、溢液等），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "sternal_tenderness_percussion_pain",
+          "name": "胸骨压痛、叩击痛",
+          "field_type": "single_select",
+          "options": ["无", "有"],
+          "description": "提取有无胸骨压痛或叩击痛，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "other",
+          "name": "胸部其他",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取胸部其他表现（如皮下气肿、胸壁静脉曲张等），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "lungs",
+      "name": "肺",
+      "field_type": "group",
+      "description": "按视、触、叩、听提取肺部查体结果，未提及的项目省略。",
+      "children": [
+        {
+          "key": "inspection",
+          "name": "肺视诊",
+          "field_type": "group",
+          "description": "肺部视诊发现。",
+          "children": [
+            {
+              "key": "respiratory_movement",
+              "name": "呼吸运动",
+              "field_type": "select_with_fields",
+              "options": ["正常", "异常"],
+              "description": "提取呼吸运动情况；若为“异常”，填写具体描述。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "异常": [
+                  {
+                    "key": "detail",
+                    "name": "异常描述",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "描述呼吸运动异常（如双侧不对称、增强、减弱、浅快、深慢等），未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "three_depression_sign",
+              "name": "三凹征",
+              "field_type": "single_select",
+              "options": ["无", "有"],
+              "description": "提取吸气性三凹征（常见于儿科/新生儿/呼吸困难患者），未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            }
+          ]
+        },
+        {
+          "key": "palpation",
+          "name": "肺触诊",
+          "field_type": "group",
+          "description": "肺部触诊发现。",
+          "children": [
+            {
+              "key": "vocal_fremitus",
+              "name": "语颤",
+              "field_type": "select_with_fields",
+              "options": ["正常", "异常"],
+              "description": "提取语音震颤情况；若为“异常”，填写异常描述。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "异常": [
+                  {
+                    "key": "detail",
+                    "name": "异常描述",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "描述语颤增强/减弱及部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "pleural_friction_fremitus",
+              "name": "胸膜摩擦感",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取有无胸膜摩擦感；若为“有”，说明左右侧。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "left",
+                    "name": "左侧",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "左侧胸膜摩擦感描述，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  },
+                  {
+                    "key": "right",
+                    "name": "右侧",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "右侧胸膜摩擦感描述，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "subcutaneous_crepitus",
+              "name": "皮下捻发感",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取有无皮下捻发感；若为“有”，填写部位。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "site",
+                    "name": "部位",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写皮下捻发感部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "key": "percussion",
+          "name": "肺叩诊",
+          "field_type": "group",
+          "description": "肺部叩诊发现。",
+          "children": [
+            {
+              "key": "percussion_sound",
+              "name": "叩诊音",
+              "field_type": "select_with_fields",
+              "options": ["正常清音", "过清音", "实音", "浊音", "鼓音", "异常"],
+              "description": "提取肺部叩诊音（仅说“正常”映射为“正常清音”；仅说“异常”未细分音调时选“异常”并填detail）；若选过清音/实音/浊音/鼓音，填写具体部位。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "过清音": [
+                  {
+                    "key": "site",
+                    "name": "部位",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写过清音部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ],
+                "实音": [
+                  {
+                    "key": "site",
+                    "name": "部位",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写实音部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ],
+                "浊音": [
+                  {
+                    "key": "site",
+                    "name": "部位",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写浊音部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ],
+                "鼓音": [
+                  {
+                    "key": "site",
+                    "name": "部位",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写鼓音部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ],
+                "异常": [
+                  {
+                    "key": "detail",
+                    "name": "异常描述",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "描述肺部叩诊异常表现及部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "lower_lung_border",
+              "name": "肺下界",
+              "field_type": "select_with_fields",
+              "options": ["正常", "异常"],
+              "description": "提取肺下界是否正常；若为“异常”，填写左右异常情况。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true,
+              "conditional_branches": {
+                "异常": [
+                  {
+                    "key": "right",
+                    "name": "右侧",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "右侧肺下界异常描述，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": true
+                  },
+                  {
+                    "key": "left",
+                    "name": "左侧",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "左侧肺下界异常描述，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "midclavicular_line_right",
+              "name": "锁骨中线右肺下界",
+              "field_type": "quantity",
+              "default_unit": "肋间",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取右锁骨中线肺下界所在肋间，默认单位“肋间”。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "midclavicular_line_left",
+              "name": "锁骨中线左肺下界",
+              "field_type": "quantity",
+              "default_unit": "肋间",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取左锁骨中线肺下界所在肋间，默认单位“肋间”。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "midaxillary_line_right",
+              "name": "腋中线右肺下界",
+              "field_type": "quantity",
+              "default_unit": "肋间",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取右腋中线肺下界所在肋间，默认单位“肋间”。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "midaxillary_line_left",
+              "name": "腋中线左肺下界",
+              "field_type": "quantity",
+              "default_unit": "肋间",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取左腋中线肺下界所在肋间，默认单位“肋间”。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "scapular_line_right",
+              "name": "肩胛线右肺下界",
+              "field_type": "quantity",
+              "default_unit": "肋间",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取右肩胛线肺下界所在肋间，默认单位“肋间”。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "scapular_line_left",
+              "name": "肩胛线左肺下界",
+              "field_type": "quantity",
+              "default_unit": "肋间",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取左肩胛线肺下界所在肋间，默认单位“肋间”。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "lung_mobility_right",
+              "name": "右肺下界移动度",
+              "field_type": "quantity",
+              "default_unit": "cm",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取右肺下界移动度，默认单位“cm”。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "lung_mobility_left",
+              "name": "左肺下界移动度",
+              "field_type": "quantity",
+              "default_unit": "cm",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取左肺下界移动度，默认单位“cm”。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "key": "auscultation",
+          "name": "肺听诊",
+          "field_type": "group",
+          "description": "肺部听诊发现。",
+          "children": [
+            {
+              "key": "breath_sounds",
+              "name": "呼吸音",
+              "field_type": "select_with_fields",
+              "options": ["正常", "异常"],
+              "description": "提取肺部呼吸音是否正常；若为“异常”，填写性质及部位。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "异常": [
+                  {
+                    "key": "detail_and_site",
+                    "name": "部位及描述",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "描述呼吸音异常情况及部位（如双肺呼吸音粗、右下肺呼吸音减弱等），未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "rales",
+              "name": "啰音",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取肺部有无干湿性啰音；若为“有”，描述啰音性质及部位。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "detail",
+                    "name": "描述",
+                    "field_type": "text",
+                    "format": "paragraph",
+                    "description": "描述啰音类型（干啰音/湿啰音/细湿啰音等）及分布部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "vocal_resonance",
+              "name": "语音传导",
+              "field_type": "select_with_fields",
+              "options": ["正常", "异常"],
+              "description": "提取语音传导是否正常；若为“异常”，填写描述。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "异常": [
+                  {
+                    "key": "detail",
+                    "name": "描述",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "描述语音传导异常及部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "pleural_friction_rub",
+              "name": "胸膜摩擦音",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取有无胸膜摩擦音；若为“有”，填写部位。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "site",
+                    "name": "部位",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "描述胸膜摩擦音部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "heart",
+      "name": "心",
+      "field_type": "group",
+      "description": "按视、触、叩、听提取心脏查体结果，未提及的项目省略。",
+      "children": [
+        {
+          "key": "inspection",
+          "name": "心视诊",
+          "field_type": "group",
+          "description": "心脏视诊发现。",
+          "children": [
+            {
+              "key": "apical_impulse",
+              "name": "心尖搏动",
+              "field_type": "single_select",
+              "options": ["正常", "未见", "增强", "减弱", "弥散"],
+              "description": "提取心尖搏动视诊情况（“消失”可映射为“未见”），未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "subxiphoid_pulsation",
+              "name": "剑突下搏动",
+              "field_type": "single_select",
+              "options": ["无", "有"],
+              "description": "提取有无剑突下搏动，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "apical_impulse_location",
+              "name": "心尖搏动位置",
+              "field_type": "select_with_fields",
+              "options": ["正常", "移位"],
+              "description": "提取心尖搏动位置；若为“移位”，说明距左锁骨中线内或外距离（单位cm）。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true,
+              "conditional_branches": {
+                "移位": [
+                  {
+                    "key": "shift_direction",
+                    "name": "距左锁骨中线方向",
+                    "field_type": "single_select",
+                    "options": ["内", "外"],
+                    "description": "选择距左锁骨中线向内还是向外移位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  },
+                  {
+                    "key": "shift_distance",
+                    "name": "移位距离",
+                    "field_type": "quantity",
+                    "default_unit": "cm",
+                    "value_kind": "number",
+                    "allow_custom_unit": true,
+                    "description": "提取距左锁骨中线内/外距离，默认单位“cm”；未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "key": "palpation",
+          "name": "心触诊",
+          "field_type": "group",
+          "description": "心脏触诊发现。",
+          "children": [
+            {
+              "key": "apical_impulse_character",
+              "name": "心尖搏动触诊",
+              "field_type": "single_select",
+              "options": ["正常", "抬举性", "负性搏动"],
+              "description": "提取心尖搏动触诊性质，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "thrill",
+              "name": "震颤",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取有无心前区震颤；若为“有”，填写部位与时期。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "site",
+                    "name": "部位",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写震颤部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  },
+                  {
+                    "key": "phase",
+                    "name": "时期",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写震颤时期（如收缩期/舒张期/连续性），未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "pericardial_friction_fremitus",
+              "name": "心包摩擦感",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取有无心包摩擦感；若为“有”，填写描述。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "detail",
+                    "name": "描述",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "描述心包摩擦感部位与特征，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "key": "percussion",
+          "name": "心叩诊",
+          "field_type": "group",
+          "description": "心脏叩诊发现。",
+          "children": [
+            {
+              "key": "relative_cardiac_dullness",
+              "name": "心相对浊音界",
+              "field_type": "select_with_fields",
+              "options": ["正常", "缩小", "消失", "扩大"],
+              "description": "提取心相对浊音界；若为“扩大”，填写向左/向右扩大情况。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true,
+              "conditional_branches": {
+                "扩大": [
+                  {
+                    "key": "left",
+                    "name": "向左扩大",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "描述向左扩大情况（含肋间及cm数值），未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": true
+                  },
+                  {
+                    "key": "right",
+                    "name": "向右扩大",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "描述向右扩大情况（含肋间及cm数值），未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "intercostal_measurements",
+              "name": "心界各肋间测量",
+              "field_type": "text",
+              "format": "paragraph",
+              "description": "如输入提供了第II、III、IV、V肋间右界/左界距前正中线距离及前正中线距锁骨中线距离（cm），按原文数值和单位提取；未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            }
+          ]
+        },
+        {
+          "key": "auscultation",
+          "name": "心听诊",
+          "field_type": "group",
+          "description": "心脏听诊发现。",
+          "children": [
+            {
+              "key": "heart_rate",
+              "name": "心率",
+              "field_type": "quantity",
+              "default_unit": "次/分",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取听诊心率，默认单位“次/分”。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "heart_rhythm",
+              "name": "心律",
+              "field_type": "single_select",
+              "options": ["整齐", "不齐"],
+              "description": "提取心律是否整齐，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "heart_sounds",
+              "name": "心音",
+              "field_type": "select_with_fields",
+              "options": ["正常", "异常"],
+              "description": "提取心音情况；若为“异常”，填写异常描述。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "异常": [
+                  {
+                    "key": "detail",
+                    "name": "异常描述",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "描述心音增强、减弱、遥远或分裂等，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "extra_heart_sounds",
+              "name": "附加心音",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取有无附加心音（如S1/S2变化、开瓣音、奔马律、P2/A2等）；若为“有”，填写具体表现。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "detail",
+                    "name": "附加心音详情",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "记录具体附加心音类型及特征（如S1、S2、开瓣音、P2>A2等），未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "pericardial_friction_sound",
+              "name": "心包摩擦音",
+              "field_type": "single_select",
+              "options": ["无", "有"],
+              "description": "提取听诊有无心包摩擦音，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "murmur",
+              "name": "心脏杂音",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取有无心脏杂音；若为“有”，分别填写部位、时期、性质、强度、传导（缺项填“未提及”）。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "site",
+                    "name": "部位",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写杂音听诊部位，未提及填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  },
+                  {
+                    "key": "phase",
+                    "name": "时期",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写杂音时期（收缩期/舒张期/双期/连续性），未提及填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  },
+                  {
+                    "key": "character",
+                    "name": "性质",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写杂音性质（吹风样/隆隆样/叹气样等），未提及填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  },
+                  {
+                    "key": "intensity",
+                    "name": "强度",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写杂音强度（如3/6级），未提及填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": true
+                  },
+                  {
+                    "key": "radiation",
+                    "name": "传导",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写杂音传导方向（如向左腋下传导，无传导写“无”），未提及填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "peripheral_vascular_signs",
+      "name": "周围血管征",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "提取周围血管征有无及具体表现；预设外征象填入“其他”。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "signs",
+            "name": "周围血管征表现",
+            "field_type": "multi_select",
+            "options": ["大血管枪击音", "Duroziez双重杂音", "毛细血管搏动", "奇脉", "交替脉", "水冲脉", "脉搏短绌", "其他"],
+            "has_other": true,
+            "other_key": "other_description",
+            "description": "选择明确的周围血管征；仅当存在上述7项之外的征象时选“其他”并描述。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "abdomen",
+      "name": "腹部",
+      "field_type": "group",
+      "description": "按视、触、叩、听提取腹部查体结果，未提及的项目省略。",
+      "children": [
+        {
+          "key": "inspection",
+          "name": "腹视诊",
+          "field_type": "group",
+          "description": "腹部视诊发现。",
+          "children": [
+            {
+              "key": "contour",
+              "name": "外形",
+              "field_type": "single_select",
+              "options": ["正常", "对称", "平坦", "膨隆", "凹陷", "舟状腹", "蛙腹"],
+              "description": "提取腹部外形，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "gastric_pattern",
+              "name": "胃型",
+              "field_type": "single_select",
+              "options": ["无", "有"],
+              "description": "提取有无胃型，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "intestinal_pattern",
+              "name": "肠型",
+              "field_type": "single_select",
+              "options": ["无", "有"],
+              "description": "提取有无肠型，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "abdominal_varices",
+              "name": "腹壁静脉曲张",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取有无腹壁静脉曲张；若为“有”，填写血流方向。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "direction",
+                    "name": "方向",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "描述腹壁静脉曲张血流方向，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "surgical_scar",
+              "name": "手术瘢痕",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取腹壁有无手术瘢痕；若为“有”，描述部位与长度。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "detail",
+                    "name": "描述",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "描述手术瘢痕部位及长度，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "umbilicus",
+              "name": "脐",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取脐部情况（如脐疝、脐部红肿/渗液、脱落情况等，常见于儿科/儿外科/新生儿），未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "abdominal_breathing",
+              "name": "腹式呼吸",
+              "field_type": "single_select",
+              "options": ["存在", "减弱", "消失"],
+              "description": "提取腹式呼吸情况，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            }
+          ]
+        },
+        {
+          "key": "palpation",
+          "name": "腹触诊",
+          "field_type": "group",
+          "description": "腹部触诊发现。",
+          "children": [
+            {
+              "key": "abdominal_tension",
+              "name": "腹壁紧张度",
+              "field_type": "select_with_fields",
+              "options": ["全腹柔软", "腹肌紧张"],
+              "description": "提取腹壁紧张度；若为“腹肌紧张”，填写部位。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "腹肌紧张": [
+                  {
+                    "key": "site",
+                    "name": "部位",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "描述腹肌紧张部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "tenderness",
+              "name": "压痛",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取有无腹部压痛；若为“有”，填写部位。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "site",
+                    "name": "部位",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写压痛部位（如右下腹、剑突下等），未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "rebound_tenderness",
+              "name": "反跳痛",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取有无反跳痛；若为“有”，填写部位。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "site",
+                    "name": "部位",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写反跳痛部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            },
+            {
+              "key": "liver",
+              "name": "肝",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取肝脏触诊情况（如肋下未触及、或肋下cm数/质地/压痛等），未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "gallbladder",
+              "name": "胆囊",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取胆囊触诊情况，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "murphy_sign",
+              "name": "Murphy征",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取Murphy征结果（阳性/阴性），未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "spleen",
+              "name": "脾",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取脾脏触诊情况，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "kidneys",
+              "name": "肾",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取双肾触诊及叩击痛情况，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "abdominal_mass",
+              "name": "腹部包块",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取有无腹部包块；若为“有”，分别填写部位、质地、边界（缺项填“未提及”）。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "site",
+                    "name": "部位",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写包块部位，未提及填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  },
+                  {
+                    "key": "consistency",
+                    "name": "质地",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写包块质地，未提及填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  },
+                  {
+                    "key": "border",
+                    "name": "边界",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写包块边界及大小/活动度情况，未提及填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "other",
+              "name": "腹部触诊其他",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取腹部触诊其他明确发现，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            }
+          ]
+        },
+        {
+          "key": "percussion",
+          "name": "腹叩诊",
+          "field_type": "group",
+          "description": "腹部叩诊发现。",
+          "children": [
+            {
+              "key": "liver_dullness",
+              "name": "肝浊音界",
+              "field_type": "single_select",
+              "options": ["存在", "缩小", "消失"],
+              "description": "提取肝浊音界情况，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "liver_upper_border",
+              "name": "肝上界（右锁骨中线）",
+              "field_type": "quantity",
+              "default_unit": "肋间",
+              "value_kind": "number",
+              "allow_custom_unit": true,
+              "description": "提取右锁骨中线肝上界所在肋间，默认单位“肋间”。未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true
+            },
+            {
+              "key": "shifting_dullness",
+              "name": "移动性浊音",
+              "field_type": "select_with_fields",
+              "options": ["阴性", "阳性"],
+              "description": "提取移动性浊音结果；若为“阳性”，填写腹水程度（度）。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": true,
+              "conditional_branches": {
+                "阳性": [
+                  {
+                    "key": "ascites_degree",
+                    "name": "腹水程度",
+                    "field_type": "quantity",
+                    "default_unit": "度",
+                    "value_kind": "number",
+                    "allow_custom_unit": true,
+                    "required_when_triggered": false,
+                    "description": "提取腹水程度（默认单位“度”，如说轻/中/重度按实际文本或unit输出）；未提及则省略。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": true
+                  }
+                ]
+              }
+            },
+            {
+              "key": "renal_percussion_pain",
+              "name": "肾区叩击痛",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取双侧或单侧肾区叩击痛情况（阴性/阳性/±及侧别），未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            }
+          ]
+        },
+        {
+          "key": "auscultation",
+          "name": "腹听诊",
+          "field_type": "group",
+          "description": "腹部听诊发现。",
+          "children": [
+            {
+              "key": "bowel_sounds",
+              "name": "肠鸣音",
+              "field_type": "single_select",
+              "options": ["正常", "亢进", "减弱", "消失"],
+              "description": "提取肠鸣音情况，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "succussion_splash",
+              "name": "气过水声",
+              "field_type": "single_select",
+              "options": ["无", "有"],
+              "description": "提取有无气过水声，未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "vascular_murmur",
+              "name": "腹部血管杂音",
+              "field_type": "select_with_fields",
+              "options": ["无", "有"],
+              "description": "提取腹部有无血管杂音；若为“有”，填写部位。未提及整项省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false,
+              "conditional_branches": {
+                "有": [
+                  {
+                    "key": "site",
+                    "name": "部位",
+                    "field_type": "text",
+                    "format": "short",
+                    "description": "填写腹部血管杂音部位，未说明填“未提及”。",
+                    "source_mode": "fact",
+                    "time_scope": "all",
+                    "highlight": false
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "rectum_and_anus",
+      "name": "直肠肛门",
+      "field_type": "select_with_fields",
+      "options": ["未查", "正常", "异常"],
+      "description": "提取直肠肛门查体情况；若为“异常”，描述具体表现。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "异常": [
+          {
+            "key": "detail",
+            "name": "异常描述",
+            "field_type": "text",
+            "format": "short",
+            "description": "描述直肠肛门异常发现，未说明填“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "external_genitalia",
+      "name": "外生殖器",
+      "field_type": "select_with_fields",
+      "options": ["未查", "正常", "异常"],
+      "description": "提取外生殖器查体情况；若为“异常”，描述具体表现。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "异常": [
+          {
+            "key": "detail",
+            "name": "异常描述",
+            "field_type": "text",
+            "format": "short",
+            "description": "描述外生殖器异常发现，未说明填“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "spine",
+      "name": "脊柱",
+      "field_type": "select_with_fields",
+      "options": ["正常", "异常"],
+      "description": "提取脊柱查体情况；若为“异常”，选择异常类型及对应描述。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "异常": [
+          {
+            "key": "abnormalities",
+            "name": "异常类型",
+            "field_type": "multi_select",
+            "options": ["畸形", "压痛", "截瘫", "其他"],
+            "has_other": true,
+            "other_key": "other_description",
+            "required_when_triggered": false,
+            "description": "选择脊柱异常类型（扁平数组）；如属于上述之外的异常则选“其他”并在other_description描述。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          },
+          {
+            "key": "detail",
+            "name": "畸形、压痛部位或截瘫平面描述",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "描述已选畸形形态、压痛椎体/部位或截瘫平面；未说明具体细节则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "extremities",
+      "name": "四肢",
+      "field_type": "select_with_fields",
+      "options": ["正常", "异常"],
+      "description": "提取四肢查体情况；若为“异常”，选择异常表现并补充部位或活动度等描述。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "异常": [
+          {
+            "key": "abnormalities",
+            "name": "异常表现",
+            "field_type": "multi_select",
+            "options": ["关节红肿", "关节强直", "关节活动异常", "杵状指趾", "肌肉萎缩", "静脉穿刺针痕", "其他"],
+            "has_other": true,
+            "other_key": "other_description",
+            "required_when_triggered": false,
+            "description": "选择明确存在的四肢异常（扁平数组）；其他表现（如关节压痛、肌肉压痛、畸形、水肿等）选“其他”并在other_description说明。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          },
+          {
+            "key": "detail",
+            "name": "部位及具体描述",
+            "field_type": "text",
+            "format": "short",
+            "required_when_triggered": false,
+            "description": "补充已选异常（如关节红肿、强直、穿刺针痕部位或活动受限程度）的具体细节，未说明则省略。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "nervous_system",
+      "name": "神经系统",
+      "field_type": "group",
+      "description": "提取通用神经系统查体发现；未查或未提及的子项省略。若仅做了简单概括性判断（正常/异常）填general_status，若同时或单独查了反射、肌力、共济运动或脑膜刺激征，按对应子字段提取（不得与专科检查重复）。",
+      "children": [
+        {
+          "key": "general_status",
+          "name": "神经系统总体判断",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取神经系统总体是否正常；若为“异常”且未展开下方专项反射/肌力字段时描述异常表现。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "paragraph",
+                "required_when_triggered": false,
+                "description": "描述神经系统总体异常发现；若已在下方具体反射/肌力/脑膜刺激征字段详细写出则可省略。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "physiological_reflexes",
+          "name": "生理反射",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取腹壁反射、提睾反射、膝腱反射、跟腱反射、肱二头肌/肱三头肌/桡骨膜反射等生理反射结果（如正常、减弱、活跃、亢进、未引出及左右侧别），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "pathological_reflexes",
+          "name": "病理反射",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取Babinski征、Hoffmann征、Oppenheim征、Chaddock征、Gordon征、Schaeffer征等病理反射阴阳性及左右侧别，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "meningeal_irritation",
+          "name": "脑膜刺激征",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取Kernig征、Brudzinski征及脑膜刺激征阴阳性结果，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "coordination",
+          "name": "共济运动",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取指鼻试验、轮替试验、跟膝胫试验、Romberg征等共济运动结果，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "muscle_strength",
+          "name": "肌力",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取四肢或左右上/下肢肌力分级结果（如5级、Ⅳ级等），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "muscle_tone",
+          "name": "肌张力",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取上下肢及左右侧肌张力情况（正常、减弱、增强、弛缓），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    }
+  ]
+}

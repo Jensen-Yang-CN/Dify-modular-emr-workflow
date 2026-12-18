@@ -1,0 +1,115 @@
+{
+  "template_id": "menstrual_history_general",
+  "template_name": "通用月经史模板",
+  "module_key": "menstrual_history",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "月经史",
+  "prompt_hint": "男性患者或未明确提及月经史时直接输出空对象{}；不得因年龄自行推算绝经或月经正常。",
+  "fields": [
+    {
+      "key": "menarche_age",
+      "name": "初潮年龄",
+      "field_type": "quantity",
+      "default_unit": "岁",
+      "value_kind": "number",
+      "allow_custom_unit": true,
+      "description": "提取月经初潮年龄，默认单位“岁”。未提及或男性患者省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "menstrual_duration",
+      "name": "经期",
+      "field_type": "quantity",
+      "default_unit": "天",
+      "value_kind": "duration",
+      "allow_custom_unit": true,
+      "description": "提取每次行经持续天数（如“3-5天”），默认单位“天”。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "menstrual_cycle",
+      "name": "周期",
+      "field_type": "quantity",
+      "default_unit": "天",
+      "value_kind": "duration",
+      "allow_custom_unit": true,
+      "description": "提取月经周期天数（如“28-30天”），默认单位“天”；若说“几个月一次”按实际unit改写。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "last_menstrual_period",
+      "name": "末次月经",
+      "field_type": "quantity",
+      "default_unit": "年/月/日",
+      "value_kind": "date",
+      "allow_custom_unit": true,
+      "description": "提取末次月经日期，默认单位“年/月/日”；若只提及年月则unit改写为“年/月”。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "menopause_time",
+      "name": "绝经时间",
+      "field_type": "quantity",
+      "default_unit": "年/月/日",
+      "value_kind": "date",
+      "allow_custom_unit": true,
+      "description": "提取明确提及的绝经日期（默认单位“年/月/日”，只提到年月用“年/月”）；若实际陈述为绝经年龄（如“50岁绝经”）或已绝经时长（如“绝经5年”），按实际单位“岁”或“年”改写unit。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "menstrual_flow",
+      "name": "经量",
+      "field_type": "single_select",
+      "options": ["少", "正常", "多"],
+      "description": "提取明确提及的经量情况。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "dysmenorrhea",
+      "name": "痛经",
+      "field_type": "single_select",
+      "options": ["无", "有"],
+      "description": "提取是否有痛经。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "irregular_menstruation",
+      "name": "经期不规律",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "判断是否存在经期不规律；若为“有”，提取具体情况说明，未说明具体表现则输出“未提及”。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "detail",
+            "name": "具体表现",
+            "field_type": "text",
+            "format": "short",
+            "description": "描述经期不规律具体情况（如周期提前/延后天数或闭经情况），未明确描述则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    }
+  ]
+}

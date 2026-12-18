@@ -1,0 +1,205 @@
+{
+  "template_id": "personal_history_general",
+  "template_name": "通用个人史模板",
+  "module_key": "personal_history",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "个人史",
+  "prompt_hint": "1. 严禁由工作单位名称、出生地或籍贯推断经常居留地（usual_residence）。\n2. 数值与时间必须明确unit：如吸烟优先按1包=20支换算为支/日；饮酒“两/日”等无法无歧义换算时保留实际unit；戒烟/戒酒/毒品接触史若为日期按年/月（或年/月/日），若为持续时长则按实际时长单位（如个月、年）输出。\n3. 患者回答“不清楚/不知道”时，由于个人史各选择题均无“不详”选项，必须直接省略，严禁写成“无”。",
+  "fields": [
+    {
+      "key": "usual_residence",
+      "name": "经常居留地",
+      "field_type": "text",
+      "format": "short",
+      "description": "仅当资料明确说出患者经常居留地或长期居住地时提取；严禁由工作单位名称（如“在武汉钢铁厂上班”）、出生地或籍贯自行推断为经常居留地。未明确提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "endemic_area_residence_history",
+      "name": "地方病地区居住史",
+      "field_type": "single_select",
+      "options": ["无", "有"],
+      "description": "仅在资料明确问及或陈述地方病/疫区居住史时输出“无”或“有”；未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "smoking_history",
+      "name": "吸烟史",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "判断有无吸烟史；若为“有”，需提取平均吸烟量（默认支/日）和吸烟时间（默认年），缺失的子项输出“未提及”。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "average",
+            "name": "平均吸烟量",
+            "field_type": "quantity",
+            "default_unit": "支/日",
+            "value_kind": "number",
+            "allow_custom_unit": true,
+            "description": "提取平均每日吸烟量，默认单位“支/日”；若说“包/日”可按1包=20支换算为“支/日”或按实际明确单位输出（如每周若干支则unit改为“支/周”）。未提及则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          },
+          {
+            "key": "duration",
+            "name": "吸烟时间",
+            "field_type": "quantity",
+            "default_unit": "年",
+            "value_kind": "duration",
+            "allow_custom_unit": true,
+            "description": "提取吸烟持续时间，默认单位“年”；若实际为“个月”或“天”等，按实际单位改写unit。未提及则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "smoking_cessation",
+      "name": "戒烟",
+      "field_type": "select_with_fields",
+      "options": ["否", "是"],
+      "description": "仅在明确提及是否戒烟时输出；若选“是”，需提取戒烟时间，未说明具体时间则输出“未提及”。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "是": [
+          {
+            "key": "time",
+            "name": "戒烟时间",
+            "field_type": "quantity",
+            "default_unit": "年/月",
+            "value_kind": "date",
+            "allow_custom_unit": true,
+            "description": "默认按发生日期（年/月，如<mark>2025年3月</mark>）提取；若资料实际说的是已戒烟持续时长（如“戒烟五个月”“戒了3年”），则改写为实际时长与单位（如value=\"<mark>5</mark>\", unit=\"个月\"）。未提及时间则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "drinking_history",
+      "name": "饮酒史",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "判断有无饮酒史；若为“有”，需提取平均饮酒量（默认mL/日）和饮酒时间（默认年），缺失子项输出“未提及”。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "average",
+            "name": "平均饮酒量",
+            "field_type": "quantity",
+            "default_unit": "mL/日",
+            "value_kind": "number",
+            "allow_custom_unit": true,
+            "description": "提取平均每日饮酒量，默认单位“mL/日”；若资料使用“两/日”“瓶/日”“杯/日”等且无法无歧义换算成毫升时，必须按实际单位改写unit，严禁随意估算。未提及则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          },
+          {
+            "key": "duration",
+            "name": "饮酒时间",
+            "field_type": "quantity",
+            "default_unit": "年",
+            "value_kind": "duration",
+            "allow_custom_unit": true,
+            "description": "提取饮酒持续时间，默认单位“年”；若实际单位为“个月”等，按实际单位改写unit。未提及则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "drinking_cessation",
+      "name": "戒酒",
+      "field_type": "select_with_fields",
+      "options": ["否", "是"],
+      "description": "仅在明确提及是否戒酒时输出；若选“是”，需提取戒酒时间，未说明时间则输出“未提及”。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "是": [
+          {
+            "key": "time",
+            "name": "戒酒时间",
+            "field_type": "quantity",
+            "default_unit": "年/月",
+            "value_kind": "date",
+            "allow_custom_unit": true,
+            "description": "默认按发生日期（年/月）提取；若资料实际表达为持续时长（如“戒酒半年”“戒酒5个月”），则改写为实际时长与明确单位（如unit=\"个月\"）。未提及时间则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "drug_exposure_history",
+      "name": "毒品接触史",
+      "field_type": "select_with_fields",
+      "options": ["无", "有"],
+      "description": "判断有无毒品接触史；若为“有”，需同时输出毒品名称及时间，缺失项输出“未提及”。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true,
+      "conditional_branches": {
+        "有": [
+          {
+            "key": "drug_name",
+            "name": "毒品名称",
+            "field_type": "text",
+            "format": "short",
+            "description": "提取明确提及的毒品名称；若仅说接触/吸食过毒品而未说名称，输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          },
+          {
+            "key": "time",
+            "name": "时间",
+            "field_type": "quantity",
+            "default_unit": "年/月",
+            "value_kind": "date",
+            "allow_custom_unit": true,
+            "description": "默认按发生日期（年/月，如“2026.08”输出value=\"<mark>2026年8月</mark>\", unit=\"年/月”）提取；若资料实际描述的是接触持续时长（如“持续了五个月”），则按实际改写为value=\"<mark>5</mark>\", unit=\"个月\"。未提及时间则输出“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": true
+          }
+        ]
+      }
+    },
+    {
+      "key": "other_personal_history",
+      "name": "其他",
+      "field_type": "text",
+      "format": "paragraph",
+      "description": "提取个人史中除上述已列项之外的明确信息（如工业毒物/粉尘/放射性物质接触史、特殊职业暴露、生活作息、冶游史等）；未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    }
+  ]
+}

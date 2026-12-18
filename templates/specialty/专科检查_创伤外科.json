@@ -1,0 +1,427 @@
+{
+  "template_id": "specialist_exam_trauma_general",
+  "template_name": "专科检查_创伤外科模板",
+  "module_key": "specialist_exam_trauma",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "创伤外科专项检查",
+  "prompt_hint": "专门提取创伤外科专属体征与评分：体表伤情（头颈/腹部/四肢及生殖器）、头颅五官外伤（颅骨骨折、眼眶、结合膜、视力复视、鼻漏耳漏）、颈项活动度、胸部外伤（对称/畸形/塌陷/压痛点/肋间/骨擦音/挤压征/三凹征/捻发音）、腹部腰背隆起、脊柱截瘫/骨盆挤压分离试验/合并伤/上下肢、创伤神经反射（吞咽/咳嗽反射、眼睑下垂、面肌瘫痪、病理征）、专科情况分项（呼吸/循环/意识E+V+M评分、体表/头颈/胸部/腹部/脊柱及骨盆/四肢专科描述）及ISS评分；未提及项省略。",
+  "fields": [
+    {
+      "key": "trauma_surface_injuries",
+      "name": "体表伤情",
+      "field_type": "group",
+      "description": "按头颈、腹部、四肢分别提取体表创伤部位面积、伤情（一般/严重污染/溢血/异物）、类型（擦/挫/裂/撕脱/烧/穿透）及深度（皮/肌/骨/腔隙/烧伤Ⅰ°Ⅱ°Ⅲ°），并包含体表生殖器检查；未提及项省略。",
+      "children": [
+        {
+          "key": "head_neck_injury",
+          "name": "头颈体表伤情",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取头颈体表伤情部位面积、伤情、类型及深度（含是否穿透颅腔及烧伤Ⅰ°Ⅱ°Ⅲ°），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "abdomen_injury",
+          "name": "腹部体表伤情",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取腹部体表伤情部位面积、伤情、类型及深度（含是否穿透胸腹腔及烧伤Ⅰ°Ⅱ°Ⅲ°），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "extremities_injury",
+          "name": "四肢体表伤情",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取四肢体表伤情部位面积、伤情、类型及深度（含烧伤Ⅰ°Ⅱ°Ⅲ°），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "genitalia_injury",
+          "name": "生殖器（体表伤情）",
+          "field_type": "select_with_fields",
+          "options": ["未查", "正常", "异常"],
+          "description": "提取创伤体表板块下的生殖器检查情况；若为“异常”，填写异常或创伤描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述生殖器创伤或异常情况，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "trauma_head_and_ent",
+      "name": "头颅、五官与颈项外伤",
+      "field_type": "group",
+      "description": "提取创伤特有头颅、五官及颈项体征，未提及项省略。",
+      "children": [
+        {
+          "key": "skull_fracture",
+          "name": "颅骨骨折",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取颅骨骨折类型（无/闭合/开放/线性/凹陷/粉碎）及部位（左/右/顶/颞/额/枕/颅前窝/颅中窝/颅后窝/多发），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "orbital_ecchymosis_swelling",
+          "name": "眼眶淤血肿胀",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取眼眶正常或左/右淤血、肿胀情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "conjunctiva_trauma",
+          "name": "结合膜（出血/肿胀）",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取结合膜正常或左/右出血、肿胀情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "vision_and_diplopia",
+          "name": "眼视力与复视",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取左/右眼视力及复视情况（无/左/右），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "nasal_and_ear_leakage",
+          "name": "鼻漏、耳漏及鼻耳外伤",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取有无鼻漏、耳漏（无/左/右、血性/脑脊液/脑组织）、鼻骨骨折（无/左/右）及耳部淤血（无/左/右），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "neck_mobility",
+          "name": "颈项活动度",
+          "field_type": "single_select",
+          "options": ["软", "差", "受限"],
+          "description": "提取颈项活动度（软/差/受限），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "trauma_chest_abdomen_pelvis",
+      "name": "胸腹、脊柱骨盆与四肢外伤",
+      "field_type": "group",
+      "description": "提取创伤胸部、腰背、脊柱骨盆及上下肢专属体征，未提及项省略。",
+      "children": [
+        {
+          "key": "chest_trauma_signs",
+          "name": "胸部外伤专有体征",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取胸廓对称/畸形/塌陷（左/右/心前区）、胸壁压痛点（无/左/右）、肋间（正常/增宽/变窄/左/右）、骨擦音（无/左/右）、胸廓挤压征、三凹征及胸壁捻发音（无/左/右），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "lumbar_dorsal_bulge",
+          "name": "腰背隆起",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取腹部/腰背检查中有无腰背隆起；若为“有”，填写部位。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "site",
+                "name": "部位",
+                "field_type": "text",
+                "format": "short",
+                "description": "填写腰背隆起部位，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "paraplegia",
+          "name": "截瘫及截瘫平面",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取有无截瘫；若为“有”，填写截瘫平面。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "level",
+                "name": "截瘫平面",
+                "field_type": "text",
+                "format": "short",
+                "description": "填写截瘫平面（如T10以下），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "pelvis_exam",
+          "name": "骨盆检查",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取骨盆正常或骨盆挤压试验、分离试验结果，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "associated_injuries",
+          "name": "合并伤",
+          "field_type": "multi_select",
+          "options": ["无", "膀胱", "尿道", "直肠", "其他"],
+          "has_other": true,
+          "other_key": "other_description",
+          "description": "提取骨盆或腹部创伤合并伤（无/膀胱/尿道/直肠/其他），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "upper_limbs_trauma",
+          "name": "上肢外伤情况",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取上肢创伤、骨折、活动、末梢血运及感觉等情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "lower_limbs_trauma",
+          "name": "下肢外伤情况",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取下肢创伤、骨折、活动、末梢血运及感觉等情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "trauma_neuro_signs",
+      "name": "创伤神经系统专项",
+      "field_type": "group",
+      "description": "提取创伤外科神经系统中的吞咽/咳嗽反射、眼睑下垂、面肌瘫痪、眼球运动及创伤神经反射明细，未提及项省略。",
+      "children": [
+        {
+          "key": "ocular_movement_trauma",
+          "name": "眼球运动",
+          "field_type": "single_select",
+          "options": ["正常", "震颤", "同向斜视", "分离斜视"],
+          "description": "提取眼球运动情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "swallowing_reflex",
+          "name": "吞咽反射",
+          "field_type": "single_select",
+          "options": ["正常", "减弱", "消失"],
+          "description": "提取吞咽反射情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "cough_reflex",
+          "name": "咳嗽反射",
+          "field_type": "single_select",
+          "options": ["正常", "减弱", "消失"],
+          "description": "提取咳嗽反射（原表写咳嗽发射）情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "ptosis",
+          "name": "眼睑下垂",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取有无眼睑下垂及侧别（无/左/右），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "facial_paralysis",
+          "name": "面肌瘫痪",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取有无面肌瘫痪及侧别（无/左/右），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "trauma_reflex_table",
+          "name": "病理反射与神经反射左右明细",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取Babinski/Oppenheim/Gordon/Chaddock/Mingazzini/EbickxoBHH等病理反射及二头肌/三头肌/膝腱/跟腱/腹壁/提睾反射左右结果及运动功能分级（消失-/减弱+/正常++/亢进+++），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "trauma_specialist_situation",
+      "name": "创伤专科情况与评分",
+      "field_type": "group",
+      "description": "对应创伤外科模板“专科情况”板块：呼吸/循环/意识(E+V+M)评分、分部位专科描述及ISS评分，未提及项省略。",
+      "children": [
+        {
+          "key": "respiration_score_detail",
+          "name": "呼吸评分（频率+幅度）",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取创伤呼吸频率分值、幅度分值及呼吸总分，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "circulation_score_detail",
+          "name": "循环评分（收缩压+脉率）",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取创伤循环评分相关收缩压、脉率及循环总分，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "consciousness_evm_detail",
+          "name": "意识评分（E+V+M）",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取睁眼(E)+语言(V)+运动(M)分项分值及总分，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "region_surface",
+          "name": "专科情况-体表",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取创伤“专科情况”下的体表专科描述，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "region_head_neck",
+          "name": "专科情况-头颈",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取创伤“专科情况”下的头颈专科描述，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "region_chest",
+          "name": "专科情况-胸部",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取创伤“专科情况”下的胸部专科描述，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "region_abdomen",
+          "name": "专科情况-腹部",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取创伤“专科情况”下的腹部专科描述，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "region_spine_pelvis",
+          "name": "专科情况-脊柱及骨盆",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取创伤“专科情况”下的脊柱及骨盆专科描述，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "region_extremities",
+          "name": "专科情况-四肢",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取创伤“专科情况”下的四肢专科描述，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "iss_score",
+          "name": "ISS评分（损伤严重度评分）",
+          "field_type": "quantity",
+          "default_unit": "分",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取ISS损伤严重度评分，默认单位“分”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    }
+  ]
+}

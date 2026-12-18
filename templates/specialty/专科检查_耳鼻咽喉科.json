@@ -1,0 +1,373 @@
+{
+  "template_id": "specialist_exam_ent_general",
+  "template_name": "专科检查_耳鼻咽喉科模板",
+  "module_key": "specialist_exam_ent",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "耳鼻咽喉科专科情况",
+  "prompt_hint": "专门提取耳部（耳郭、乳突、外耳道、鼓膜、音叉检查R.T/W.T/S.T左右及电测听）、鼻部（外鼻、鼻前庭、鼻腔、鼻窦）及咽喉部（口咽/软腭/悬雍垂/鼻咽/喉咽/喉部）专科查体；严格区分左右侧，未查项省略。",
+  "fields": [
+    {
+      "key": "ear_exam",
+      "name": "耳部专科检查",
+      "field_type": "group",
+      "description": "提取耳部各结构及听力学检查结果，未提及项省略。",
+      "children": [
+        {
+          "key": "auricle",
+          "name": "耳郭",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取耳郭情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述耳郭异常及侧别，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "mastoid",
+          "name": "乳突",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取乳突情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述乳突红肿、压痛或瘘管及侧别，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "external_auditory_canal",
+          "name": "外耳道",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取外耳道情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述外耳道充血、狭窄、分泌物、新生物及侧别，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "tympanic_membrane",
+          "name": "鼓膜",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取鼓膜情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述鼓膜充血、内陷、穿孔（大小部位）、积液及侧别，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "tuning_fork_tests",
+          "name": "音叉检查",
+          "field_type": "group",
+          "description": "提取R.T（林纳试验）、W.T（韦伯试验）、S.T（施瓦巴赫试验）左右耳结果，未查项省略。",
+          "children": [
+            {
+              "key": "rinne_test",
+              "name": "R.T（林纳试验）",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取左、右耳R.T结果（+/-/±），未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "weber_test",
+              "name": "W.T（韦伯试验）",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取W.T偏斜结果（居中/偏左/偏右），未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            },
+            {
+              "key": "schwabach_test",
+              "name": "S.T（施瓦巴赫试验）",
+              "field_type": "text",
+              "format": "short",
+              "description": "提取左、右耳S.T结果（正常/延长/缩短），未提及则省略。",
+              "source_mode": "fact",
+              "time_scope": "all",
+              "highlight": false
+            }
+          ]
+        },
+        {
+          "key": "pure_tone_audiometry",
+          "name": "电测听检查",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取纯音电测听结果（如气导/骨导听阈dB HL及耳聋性质），未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "key": "nose_exam",
+      "name": "鼻部专科检查",
+      "field_type": "group",
+      "description": "提取鼻部各部位专科检查，未提及项省略。",
+      "children": [
+        {
+          "key": "external_nose",
+          "name": "外鼻",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取外鼻情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述外鼻畸形、肿胀、压痛等，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "nasal_vestibule",
+          "name": "鼻前庭",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取鼻前庭情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述鼻前庭充血、皲裂、疖肿等，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "nasal_cavity",
+          "name": "鼻腔",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取鼻腔情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "paragraph",
+                "description": "描述鼻中隔偏曲、鼻甲肥大、黏膜色泽、分泌物或新生物等，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "paranasal_sinuses",
+          "name": "鼻窦",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取鼻窦检查情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述鼻窦区压痛、叩痛或肿胀及部位，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "pharynx_and_larynx",
+      "name": "咽部与喉部专科检查",
+      "field_type": "group",
+      "description": "提取口咽、鼻咽、喉咽、喉部及其他情况，未提及项省略。",
+      "children": [
+        {
+          "key": "oropharynx",
+          "name": "口咽",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取口咽黏膜、扁桃体、咽后壁情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "soft_palate",
+          "name": "软腭",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取软腭对称性及运动情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "uvula",
+          "name": "悬雍垂",
+          "field_type": "text",
+          "format": "short",
+          "description": "提取悬雍垂居中/偏斜、水肿等情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "nasopharynx",
+          "name": "鼻咽",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取鼻咽部检查情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述鼻咽顶后壁、咽隐窝、新生物或腺样体情况，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "hypopharynx",
+          "name": "喉咽",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取喉咽部检查情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述梨状窝、环后区积液或新生物情况，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "larynx",
+          "name": "喉部",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取会厌、室带、声带色泽/运动/闭合、声门裂及新生物等喉镜检查所见，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "other_ent_findings",
+          "name": "其他情况",
+          "field_type": "text",
+          "format": "paragraph",
+          "description": "提取耳鼻咽喉科其他未归类专科检查发现，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    }
+  ]
+}

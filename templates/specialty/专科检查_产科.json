@@ -1,0 +1,135 @@
+{
+  "template_id": "specialist_exam_obstetrics_general",
+  "template_name": "专科检查_产科模板",
+  "module_key": "specialist_exam_obstetrics",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "产科检查",
+  "prompt_hint": "专门提取产科腹围、宫高、胎方位、胎心、先露及骨盆外测量数据；胎心单位固定bpm，长度测量固定cm；未查或未提及字段省略。",
+  "fields": [
+    {
+      "key": "abdominal_circumference",
+      "name": "腹围",
+      "field_type": "quantity",
+      "default_unit": "cm",
+      "value_kind": "number",
+      "allow_custom_unit": true,
+      "description": "提取产科腹围测量值，默认单位“cm”。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "fundal_height",
+      "name": "宫高",
+      "field_type": "quantity",
+      "default_unit": "cm",
+      "value_kind": "number",
+      "allow_custom_unit": true,
+      "description": "提取宫底高度测量值，默认单位“cm”。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "fetal_position",
+      "name": "胎方位",
+      "field_type": "text",
+      "format": "short",
+      "description": "提取胎方位（如LOA、ROA、LSA等），未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "fetal_heart_rate",
+      "name": "胎心",
+      "field_type": "quantity",
+      "default_unit": "bpm",
+      "value_kind": "number",
+      "allow_custom_unit": true,
+      "description": "提取胎心率，默认单位“bpm”（如“次/分”可按“bpm”或实际输出）。未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    },
+    {
+      "key": "fetal_presentation",
+      "name": "先露",
+      "field_type": "single_select",
+      "options": ["固定", "半定", "浮"],
+      "description": "提取胎先露衔接状态，未提及则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false
+    },
+    {
+      "key": "external_pelvimetry",
+      "name": "骨盆外测量",
+      "field_type": "group",
+      "description": "提取骨盆外测量各径线，未测或未提及的径线省略。",
+      "children": [
+        {
+          "key": "overall_measurement",
+          "name": "骨盆外测量总值或描述",
+          "field_type": "quantity",
+          "default_unit": "cm",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "如笼统提及骨盆外测量总描述或单一数值，默认单位“cm”；已拆分到下方四条径线时省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "interspinous_diameter",
+          "name": "髂棘间径",
+          "field_type": "quantity",
+          "default_unit": "cm",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取髂棘间径（IS），默认单位“cm”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "intercristal_diameter",
+          "name": "髂嵴间径",
+          "field_type": "quantity",
+          "default_unit": "cm",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取髂嵴间径（IC），默认单位“cm”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "external_conjugate",
+          "name": "骶耻外径",
+          "field_type": "quantity",
+          "default_unit": "cm",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取骶耻外径（EC），默认单位“cm”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        },
+        {
+          "key": "intertuberous_diameter",
+          "name": "坐骨结节间径",
+          "field_type": "quantity",
+          "default_unit": "cm",
+          "value_kind": "number",
+          "allow_custom_unit": true,
+          "description": "提取坐骨结节间径（TO），默认单位“cm”。未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": true
+        }
+      ]
+    }
+  ]
+}

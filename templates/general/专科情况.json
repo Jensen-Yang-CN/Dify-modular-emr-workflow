@@ -1,0 +1,21 @@
+{
+  "template_id": "specialist_examination_general",
+  "template_name": "通用专科情况模板",
+  "module_key": "specialist_examination",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "专科情况",
+  "prompt_hint": "用于无独立专科细化表（如眼科、口腔科、介入放射科、普通内外科）的自由文本专科体征提取；仅保留确有输入依据的专科查体内容，严禁补写“正常”或把通用全身查体整段重复。",
+  "fields": [
+    {
+      "key": "specialist_examination_detail",
+      "name": "专科情况",
+      "field_type": "text",
+      "format": "paragraph",
+      "description": "提取本次入院实际完成的专科体格检查、局部专科体征及特殊功能评估内容（与全身普通查体区分，仅保留确有输入依据的专科发现）；数值及测量结果使用<mark>标注。未提及专科情况则省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": true
+    }
+  ]
+}

@@ -1,0 +1,433 @@
+{
+  "template_id": "specialist_exam_urology_general",
+  "template_name": "专科检查_泌尿外科模板",
+  "module_key": "specialist_exam_urology",
+  "version": "0.6",
+  "document_title": "入院记录",
+  "record_title": "泌尿外科专科情况",
+  "prompt_hint": "专门提取输尿管走行区压痛、男性外生殖器（阴茎/包皮/包茎/尿道外口/阴茎头/阴囊/睾丸/附睾/精索）、前列腺直肠指检（大小分度、结节、质地、触痛、中央沟）及女性外生殖器检查；未查或未提及项省略。",
+  "fields": [
+    {
+      "key": "ureteral_course_area",
+      "name": "输尿管走行区域",
+      "field_type": "select_with_fields",
+      "options": ["正常", "压痛"],
+      "description": "提取输尿管走行区域压痛情况；若为“压痛”，填写部位。未提及整项省略。",
+      "source_mode": "fact",
+      "time_scope": "all",
+      "highlight": false,
+      "conditional_branches": {
+        "压痛": [
+          {
+            "key": "site",
+            "name": "部位",
+            "field_type": "text",
+            "format": "short",
+            "description": "填写输尿管压痛点部位（如左/右季肋点、上/中输尿管点），未说明填“未提及”。",
+            "source_mode": "fact",
+            "time_scope": "all",
+            "highlight": false
+          }
+        ]
+      }
+    },
+    {
+      "key": "male_perineum_and_genitalia",
+      "name": "会阴部（男）",
+      "field_type": "group",
+      "description": "提取男性患者专科外生殖器查体项目；女性患者或未提及项省略。",
+      "children": [
+        {
+          "key": "penis",
+          "name": "阴茎",
+          "field_type": "select_with_fields",
+          "options": ["正常", "短小", "畸形", "触痛", "硬结", "其他"],
+          "description": "提取阴茎查体情况；若为“其他”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "其他": [
+              {
+                "key": "detail",
+                "name": "其他描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述阴茎其他异常发现，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "prepuce",
+          "name": "包皮",
+          "field_type": "select_with_fields",
+          "options": ["正常", "过长", "其他"],
+          "description": "提取包皮情况；若为“其他”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "其他": [
+              {
+                "key": "detail",
+                "name": "其他描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述包皮其他异常（如粘连、水肿等），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "phimosis",
+          "name": "包茎",
+          "field_type": "single_select",
+          "options": ["有", "无"],
+          "description": "提取有无包茎，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "urethral_meatus",
+          "name": "尿道外口",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常", "其他"],
+          "description": "提取尿道外口情况；若为“异常”或“其他”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述尿道外口异常（如狭窄、分泌物、下裂等），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ],
+            "其他": [
+              {
+                "key": "detail",
+                "name": "其他描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述尿道外口其他情况，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "glans_penis",
+          "name": "阴茎头",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取阴茎头情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述阴茎头异常发现，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "scrotum",
+          "name": "阴囊",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取阴囊情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述阴囊异常（如肿大、红肿、皮肤破溃等），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "testis",
+          "name": "睾丸",
+          "field_type": "select_with_fields",
+          "options": ["正常", "缺如", "其他"],
+          "description": "提取睾丸情况；若为“其他”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "其他": [
+              {
+                "key": "detail",
+                "name": "其他描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述睾丸肿大、压痛、硬结、隐睾及侧别，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "epididymis",
+          "name": "附睾",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取附睾情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述附睾肿大、硬结、压痛及侧别，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "spermatic_cord",
+          "name": "精索",
+          "field_type": "select_with_fields",
+          "options": ["正常", "静脉曲张", "其他"],
+          "description": "提取精索情况；若为“其他”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "其他": [
+              {
+                "key": "detail",
+                "name": "其他描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述精索其他异常及侧别，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "digital_rectal_prostate",
+      "name": "前列腺直肠指检",
+      "field_type": "group",
+      "description": "提取前列腺直肠指检结果，未提及的子项省略。",
+      "children": [
+        {
+          "key": "prostate_size",
+          "name": "前列腺大小",
+          "field_type": "single_select",
+          "options": ["正常大小", "Ⅰ°增大", "Ⅱ°增大", "Ⅲ°增大"],
+          "description": "提取前列腺大小及增大分度，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "nodules",
+          "name": "结节",
+          "field_type": "select_with_fields",
+          "options": ["无", "有"],
+          "description": "提取前列腺有无结节；若为“有”，填写结节位置。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "有": [
+              {
+                "key": "location",
+                "name": "结节位置",
+                "field_type": "text",
+                "format": "short",
+                "description": "填写前列腺结节所在叶/位置及大小，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "consistency",
+          "name": "质地",
+          "field_type": "single_select",
+          "options": ["正常", "稍硬", "硬"],
+          "description": "提取前列腺质地，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "tenderness",
+          "name": "触痛",
+          "field_type": "single_select",
+          "options": ["有", "无"],
+          "description": "提取前列腺有无触痛，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        },
+        {
+          "key": "central_sulcus",
+          "name": "中央沟",
+          "field_type": "single_select",
+          "options": ["存在", "消失", "变浅"],
+          "description": "提取前列腺中央沟情况，未提及则省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false
+        }
+      ]
+    },
+    {
+      "key": "female_perineum_and_genitalia",
+      "name": "会阴部（女）",
+      "field_type": "group",
+      "description": "提取女性泌尿外科专科外阴及肛门检查；男性患者或未提及项省略。",
+      "children": [
+        {
+          "key": "urethral_meatus",
+          "name": "尿道外口",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取女性尿道外口情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述女性尿道外口异常（如肉阜、脱垂、分泌物等），未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "vaginal_introitus",
+          "name": "阴道外口",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取阴道外口情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述阴道外口异常，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "clitoris",
+          "name": "阴蒂",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取阴蒂情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述阴蒂异常，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "anus",
+          "name": "肛门",
+          "field_type": "select_with_fields",
+          "options": ["正常", "异常"],
+          "description": "提取肛门检查情况；若为“异常”，填写描述。未提及整项省略。",
+          "source_mode": "fact",
+          "time_scope": "all",
+          "highlight": false,
+          "conditional_branches": {
+            "异常": [
+              {
+                "key": "detail",
+                "name": "异常描述",
+                "field_type": "text",
+                "format": "short",
+                "description": "描述肛门异常，未说明填“未提及”。",
+                "source_mode": "fact",
+                "time_scope": "all",
+                "highlight": false
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
